@@ -53,6 +53,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
+    <PackageReference Include="WebSpark.Bootswatch" Version="5.3.0" />
     <PackageReference Include="Westwind.AspNetCore.Markdown" Version="3.41.0" />
   </ItemGroup>
 
@@ -86,7 +87,7 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/react/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <ReactSource Include="$(ReactWorkspace)/apps/**/*;$(ReactWorkspace)/packages/**/*;$(ReactWorkspace)/*.ts;$(ReactWorkspace)/*.css;$(ReactWorkspace)/package*.json"
+    <ReactSource Include="$(ReactWorkspace)/apps/**/*;$(ReactWorkspace)/packages/**/*;$(ReactWorkspace)/themes/**/*;$(ReactWorkspace)/*.ts;$(ReactWorkspace)/*.css;$(ReactWorkspace)/package*.json"
                  Exclude="$(ReactWorkspace)/**/node_modules/**" />
   </ItemGroup>
 
@@ -97,7 +98,7 @@
   </Target>
   <Target Name="BuildReactAssets" BeforeTargets="BeforeBuild;ComputeFilesToPublish"
           DependsOnTargets="InstallReactDependencies" Condition="'$(SkipClientBuild)' != 'true'"
-          Inputs="@(ReactSource)" Outputs="wwwroot/react/bootstrap/index.html;wwwroot/react/tailwind/index.html">
+          Inputs="@(ReactSource)" Outputs="wwwroot/react/bootstrap/index.html;wwwroot/react/tailwind/index.html;wwwroot/react/directory/index.html">
     <Exec Command="npm run build" WorkingDirectory="$(ReactWorkspace)" />
   </Target>
   <Target Name="IncludeReactAssets" AfterTargets="BuildReactAssets" BeforeTargets="AssignTargetPaths">

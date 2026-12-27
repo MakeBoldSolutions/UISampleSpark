@@ -1,4 +1,5 @@
 using UISampleSpark.UI.Integrations;
+using UISampleSpark.UI.Themes;
 
 namespace UISampleSpark.UI.Extensions;
 
@@ -29,6 +30,8 @@ public static class ReactDemoExtensions
     {
         app.MapFallbackToFile("/react/bootstrap/{*path:nonfile}", "react/bootstrap/index.html");
         app.MapFallbackToFile("/react/tailwind/{*path:nonfile}", "react/tailwind/index.html");
+        // An exact route: the shared app has one page, and a catch-all here would take over the two routes above.
+        app.MapMethods("/react", [HttpMethods.Get, HttpMethods.Head], SpkThemeDocument.ServeAsync).ExcludeFromDescription();
         return app;
     }
 }

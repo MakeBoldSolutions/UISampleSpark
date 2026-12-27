@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using UISampleSpark.Core.Models;
+using UISampleSpark.UI.Themes;
 
 namespace UISampleSpark.UI.Tests;
 
@@ -46,6 +47,8 @@ public sealed class ReactDemoTests
     [TestMethod]
     [DataRow("/react/bootstrap/missing.js")]
     [DataRow("/react/tailwind/missing.css")]
+    [DataRow("/react/missing.js")]
+    [DataRow("/react/themes/missing.css")]
     [DataRow("/api/integrations/proxy?url=https://example.com")]
     public async Task MissingAssetsAndUnknownIntegrations_DoNotReturnSpaHtml(string path)
     {
@@ -53,6 +56,39 @@ public sealed class ReactDemoTests
         using HttpClient client = factory.CreateClient();
         using HttpResponseMessage response = await client.GetAsync(path).ConfigureAwait(false);
         Assert.AreEqual(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [TestMethod]
+    [DataRow("/react", null, "make-bold-bootstrap")]
+    [DataRow("/react/", null, "make-bold-bootstrap")]
+    [DataRow("/react/?theme=sketchy", null, "sketchy")]
+    [DataRow("/react/", "make-bold-tailwind", "make-bold-tailwind")]
+    [DataRow("/react/?theme=sketchy", "make-bold-tailwind", "sketchy")]
+    [DataRow("/react/?theme=../../appsettings", null, "make-bold-bootstrap")]
+    [DataRow("/react/?theme=%22%3E%3Cscript%3E", "sketchy", "sketchy")]
+    [DataRow("/react/", "unknown", "make-bold-bootstrap")]
+    public async Task SharedReactApp_LinksOnlyKnownThemes(string path, string? cookie, string expected)
+    {
+        await using var factory = CreateFactory();
+        using HttpClient client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        if (cookie is not null)
+        {
+            request.Headers.Add("Cookie", $"spk-theme={cookie}");
+        }
+
+        using HttpResponseMessage response = await client.SendAsync(request).ConfigureAwait(false);
+        string html = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+        Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
+        StringAssert.Contains(html, $"data-theme=\"{expected}\" href=\"/react/themes/{expected}.css?v=");
+        Assert.IsFalse(html.Contains("<!--spk-theme-->", StringComparison.Ordinal));
+        Assert.IsFalse(html.Contains("appsettings", StringComparison.Ordinal));
+
+        foreach (SpkTheme theme in SpkTheme.All)
+        {
+            using HttpResponseMessage css = await client.GetAsync(theme.Href).ConfigureAwait(false);
+            Assert.AreEqual(HttpStatusCode.OK, css.StatusCode, theme.Href);
+        }
     }
 
     [TestMethod]

@@ -6,7 +6,8 @@ using System.Threading.RateLimiting;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 
-// Lightweight abuse protection: limit each client IP to 100 requests/minute.
+// Lightweight abuse protection: limit each client IP to 100 requests/minute unless configured otherwise.
+int requestsPerMinute = builder.Configuration.GetValue("RateLimiting:RequestsPerMinute", 100);
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -23,7 +24,7 @@ builder.Services.AddRateLimiter(options =>
             partitionKey: key,
             factory: _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 100,
+                PermitLimit = requestsPerMinute,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
                 AutoReplenishment = true

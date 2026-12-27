@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwind from '@tailwindcss/vite';
 
 /** Creates an isolated document build with the .NET application as its only API destination. */
-export function createDemoConfig(design: 'bootstrap' | 'tailwind', configUrl: string) {
+export function createDemoConfig(design: 'bootstrap' | 'tailwind' | 'directory', configUrl: string) {
   return defineConfig({
     root: fileURLToPath(new URL('.', configUrl)),
     base: `/react/${design}/`,
@@ -14,7 +14,7 @@ export function createDemoConfig(design: 'bootstrap' | 'tailwind', configUrl: st
       emptyOutDir: true,
     },
     server: {
-      port: design === 'bootstrap' ? 5173 : 5174,
+      port: { bootstrap: 5173, tailwind: 5174, directory: 5175 }[design],
       strictPort: true,
       proxy: {
         '/api': {

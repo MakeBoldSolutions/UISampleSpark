@@ -7,6 +7,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:5080',
     browserName: 'chromium',
+    // Without this, contrast checks can read a color halfway through a transition.
+    contextOptions: { reducedMotion: 'reduce' },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -14,6 +16,6 @@ export default defineConfig({
     command: 'dotnet run --no-build --configuration Release --no-launch-profile --project ../UISampleSpark.UI --urls http://127.0.0.1:5080',
     url: 'http://127.0.0.1:5080/health',
     reuseExistingServer: !process.env.CI,
-    env: { ASPNETCORE_ENVIRONMENT: 'Development', ApiSecurity__RequireApiKey: 'false' },
+    env: { ASPNETCORE_ENVIRONMENT: 'Development', ApiSecurity__RequireApiKey: 'false', RateLimiting__RequestsPerMinute: '5000' },
   },
 });

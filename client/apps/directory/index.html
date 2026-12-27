@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="One React employee directory, styled by interchangeable Bootstrap and Tailwind themes." />
+  <title>React + Themes | UISampleSpark</title>
+  <link rel="icon" href="/favicon.ico" />
+  <script>
+    (function () {
+      var mode;
+      try { mode = localStorage.getItem('mbs-theme'); } catch { /* Use the system setting. */ }
+      if (mode !== 'light' && mode !== 'dark') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-bs-theme', mode);
+    })();
+  </script>
+  <!--spk-theme-->
+</head>
+<body><div id="root"></div><script type="module" src="./src/main.tsx"></script></body>
+</html>

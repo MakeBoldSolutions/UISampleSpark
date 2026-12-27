@@ -1,10 +1,19 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-for (const design of ['bootstrap', 'tailwind']) {
+// The two original apps, then the shared app once per theme. All of them must pass the same tests.
+const designs = {
+  bootstrap: '/react/bootstrap/',
+  tailwind: '/react/tailwind/',
+  'make-bold-bootstrap': '/react/?theme=make-bold-bootstrap',
+  sketchy: '/react/?theme=sketchy',
+  'make-bold-tailwind': '/react/?theme=make-bold-tailwind',
+};
+
+for (const [design, address] of Object.entries(designs)) {
   test.describe(design, () => {
     test.beforeEach(async ({ page }) => {
-      await page.goto(`/react/${design}/`);
+      await page.goto(address);
       await expect(page.getByRole('button', { name: '+ Add employee', exact: true })).toBeEnabled();
     });
 
@@ -108,12 +117,12 @@ for (const design of ['bootstrap', 'tailwind']) {
   });
 }
 
-test('both design systems read the same .NET employee data', async ({ page, request }) => {
+test('every design reads the same .NET employee data', async ({ page, request }) => {
   const response = await request.get('/api/employee?PageNumber=1&PageSize=1');
   const people = await response.json() as { id: number; name: string }[];
   const name = people[0]!.name;
-  for (const design of ['bootstrap', 'tailwind']) {
-    await page.goto(`/react/${design}/`);
+  for (const address of Object.values(designs)) {
+    await page.goto(address);
     await page.getByLabel('Search directory', { exact: true }).fill(name);
     await expect(page.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
   }
