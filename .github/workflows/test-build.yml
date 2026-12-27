@@ -6,6 +6,8 @@ on:
     paths:
       - '**.cs'
       - '**.csproj'
+      - 'client/**'
+      - 'UISampleSpark.UI/Views/**'
       - '.github/workflows/test-build.yml'
   pull_request:
     branches: [ "main" ]
@@ -33,6 +35,25 @@ jobs:
             **/*.csproj
             global.json
             nuget.config
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+
+      - name: Install React workspace
+        working-directory: client
+        run: npm ci --no-audit --no-fund
+
+      - name: Check and build React demos
+        working-directory: client
+        run: |
+          npm run lint
+          npm run type-check
+          npm run test:coverage
+          npm run build
       
       - name: Restore dependencies
         run: |
@@ -61,6 +82,24 @@ jobs:
             sleep 5
           done
       
+      - name: Install Chromium
+        working-directory: client
+        run: npx playwright install --with-deps chromium
+
+      - name: Test both React presentations against .NET
+        working-directory: client
+        run: npm run e2e
+
+      - name: Upload React test evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: react-test-evidence
+          path: |
+            client/coverage/
+            client/test-results/
+          retention-days: 7
+
       - name: Install ReportGenerator
         run: |
           for i in 1 2 3; do

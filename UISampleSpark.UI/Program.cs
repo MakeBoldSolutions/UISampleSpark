@@ -38,6 +38,7 @@ builder.Services.AddUISampleSparkOpenApi();
 builder.Services.AddDbContext<UISampleSpark.Core.Models.Data.EmployeeContext>(opt => 
     opt.UseInMemoryDatabase("Employee"));
 builder.Services.AddScoped<IEmployeeService, UISampleSpark.Core.Services.EmployeeDatabaseService>();
+builder.Services.AddScoped<IDepartmentService, UISampleSpark.Core.Services.DepartmentDatabaseService>();
 builder.Services.AddScoped<IEmployeeClient, UISampleSpark.Core.Services.EmployeeDatabaseClient>();
 
 // Seed database during startup
@@ -68,6 +69,7 @@ if (!string.IsNullOrWhiteSpace(appInsightsConnectionString))
     });
 }
 builder.Services.AddHealthChecks();
+builder.Services.AddReactDemoServices();
 
 // Problem details for standardized error responses
 builder.Services.AddProblemDetails();
@@ -159,6 +161,8 @@ app.MapHealthChecks("/health");
 app.MapEmployeeApi();
 app.MapDepartmentApi();
 app.MapStatusApi();
+app.MapIntegrationApi();
+app.MapReactDemos();
 
 // Map view controllers and pages
 app.MapControllers();

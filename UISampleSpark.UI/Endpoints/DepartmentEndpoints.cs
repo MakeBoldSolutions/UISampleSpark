@@ -29,6 +29,19 @@ public static class DepartmentEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapPost("", CreateAsync).WithName("CreateDepartment")
+            .WithSummary("Create a department")
+            .Produces<DepartmentDto>(StatusCodes.Status201Created)
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+        group.MapPut("{id:int}", UpdateAsync).WithName("UpdateDepartment")
+            .WithSummary("Update a department")
+            .Produces<DepartmentDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+        group.MapDelete("{id:int}", DeleteAsync).WithName("DeleteDepartment")
+            .WithSummary("Delete an empty department")
+            .Produces<DepartmentResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest);
+
         return app;
     }
 
@@ -41,6 +54,29 @@ public static class DepartmentEndpoints
         return Results.Ok(departments);
     }
 
+    private static async Task<IResult> CreateAsync(DepartmentInput input, IDepartmentService service, CancellationToken cancellationToken)
+    {
+        DepartmentResponse response = await service.SaveAsync(null, input.Name, input.Description, cancellationToken).ConfigureAwait(false);
+        return response.Success
+            ? Results.Created($"/api/department/{response.Resource!.Id}", response.Resource)
+            : InvalidMutation(response);
+    }
+
+    private static async Task<IResult> UpdateAsync(int id, DepartmentInput input, IDepartmentService service, CancellationToken cancellationToken)
+    {
+        DepartmentResponse response = await service.SaveAsync(id, input.Name, input.Description, cancellationToken).ConfigureAwait(false);
+        return response.Success ? Results.Ok(response.Resource) : InvalidMutation(response);
+    }
+
+    private static async Task<IResult> DeleteAsync(int id, IDepartmentService service, CancellationToken cancellationToken)
+    {
+        DepartmentResponse response = await service.DeleteAsync(id, cancellationToken).ConfigureAwait(false);
+        return response.Success ? Results.Ok(response) : InvalidMutation(response);
+    }
+
+    private static IResult InvalidMutation(DepartmentResponse response) => Results.Problem(
+        statusCode: StatusCodes.Status400BadRequest, title: "Department could not be changed", detail: response.Message);
+
     private static async Task<IResult> GetByIdAsync(
         int id,
         IEmployeeService employeeService,
@@ -52,3 +88,6 @@ public static class DepartmentEndpoints
             : Results.Ok(department);
     }
 }
+
+/// <summary>Editable department fields; the server assigns identifiers.</summary>
+public sealed record DepartmentInput(string? Name, string? Description);

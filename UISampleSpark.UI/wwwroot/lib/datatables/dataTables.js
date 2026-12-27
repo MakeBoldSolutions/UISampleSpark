@@ -1,4 +1,4 @@
-/*! DataTables 3.1.5
+/*! DataTables 3.1.8
  * Copyright (c) SpryMedia Ltd - datatables.net/license
  */
 
@@ -720,7 +720,7 @@ function ajax(optionsIn) {
         let responseData = xhr.responseText;
         let statusText = 'success';
         if (xhr.status === 0) {
-            return; // aborted
+            statusText = 'error'; // Network error
         }
         else if (xhr.status === 204 || method === 'HEAD') {
             statusText = 'nocontent';
@@ -1225,7 +1225,7 @@ function get$1(dataPoint) {
         // Build an object of get functions, and wrap them in a single call
         let o = {};
         each(dataPoint, function (key, val) {
-            if (val) {
+            if (val || val === 0) {
                 o[key] = get$1(val);
             }
         });
@@ -1677,7 +1677,9 @@ function add(el, nameFull, handler, selector, one) {
     }
     // Special handling for the "ready" event - it will trigger when the content
     // is ready, but also if it is already ready, when added.
-    if (el === doc && eventName === 'DOMContentLoaded' && nameFull.includes('ready')) {
+    if (el === doc &&
+        eventName === 'DOMContentLoaded' &&
+        nameFull.includes('ready')) {
         if (doc.readyState === 'complete') {
             handler(new Event('DOMContentLoaded'));
             return;
@@ -1719,6 +1721,17 @@ function add(el, nameFull, handler, selector, one) {
         setEventProp(event, 'currentTarget', callScope);
         setEventProp(event, 'delegateTarget', el);
         setEventProp(event, 'relatedTarget', event.relatedTarget);
+        if (!event._originalStopPropagation) {
+            event._originalStopPropagation = event.stopPropagation;
+            event.stopPropagation = () => {
+                event._propagationStopper = callScope;
+                event._originalStopPropagation();
+            };
+        }
+        if (event._propagationStopper &&
+            event._propagationStopper !== callScope) {
+            return;
+        }
         // If it was triggered, extra data can be passed through using the
         // arguments passed to trigger.
         let retVal = handler.apply(callScope, [event, ...(event._args || [])]);
@@ -4353,6 +4366,11 @@ function scrollDraw(settings) {
     table.children('colgroup').prependTo(table);
     // Remove tabindex from the hidden row elements
     table.find('thead, tfoot').find('[tabindex]').attrRemove('tabindex');
+    // And make form elements in the clones inaccessible by tabbing
+    table
+        .find('thead, tfoot')
+        .find('input, select, button')
+        .attr('tabindex', -1);
     // Dynamic ARIA roles - see setup for details on why this is needed
     table
         .find('thead, tfoot')
@@ -5588,6 +5606,8 @@ function buildAjax(settings, data, fn) {
                     log(settings, 0, 'Ajax error', 7);
                 }
             }
+            // Can't draw if we are in this error handler, so we clear the flag.
+            settings.doingDraw = false;
             processingDisplay(settings, false);
         }
     };
@@ -5811,7 +5831,9 @@ function ajaxDataSrcParam(settings, param, json) {
 let __filter_div;
 let __filter_div_textContent;
 function createFilterDiv() {
-    __filter_div = Dom.c('div').get(0);
+    __filter_div = document.implementation
+        .createHTMLDocument('')
+        .createElement('div');
     __filter_div_textContent = __filter_div.textContent !== undefined;
 }
 /**
@@ -5991,7 +6013,13 @@ function filterCreateSearch(searchIn, inOpts) {
                 match +
                 '.)*$';
     }
-    return new RegExp(search, options.caseInsensitive ? 'i' : '');
+    try {
+        return new RegExp(search, options.caseInsensitive ? 'i' : '');
+    }
+    catch (e) {
+        log(null, 1, 'Invalid regular expression for search: ' + search);
+    }
+    return null;
 }
 // Update the filtering data for each row if needed (by invalidation or first
 // run)
@@ -6011,6 +6039,8 @@ function filterData(settings) {
         row = data[rowIdx];
         if (row && !row.searchCellCache) {
             const rowFilterData = [];
+            // Check if the column type was invalidated
+            columnTypes(settings);
             for (j = 0, jen = columns.length; j < jen; j++) {
                 column = columns[j];
                 if (column.searchable) {
@@ -6749,7 +6779,7 @@ function log(ctx, level, msg, tn) {
                 'https://datatables.net/tn/' +
                 tn;
     }
-    {
+    if (!level) {
         // Backwards compatibility pre 1.10
         var type = ext.sErrMode || ext.errMode;
         if (ctx) {
@@ -6764,6 +6794,9 @@ function log(ctx, level, msg, tn) {
         else if (typeof type == 'function') {
             type(ctx, tn, msg);
         }
+    }
+    else if (window.console && console.log) {
+        console.log(msg);
     }
 }
 /**
@@ -6971,7 +7004,12 @@ function listener(that, name, src) {
 function escapeObject(obj) {
     if (ext.escape.attributes) {
         each(obj, function (key, val) {
-            obj[key] = escapeHtml(val);
+            if (util.is.plainObject(val) || util.is.arrayLike(val)) {
+                escapeObject(obj[key]);
+            }
+            else {
+                obj[key] = escapeHtml(val);
+            }
         });
     }
     return obj;
@@ -7247,7 +7285,7 @@ register$1('html-num-fmt', {
     detect: {
         allOf: function (d, settings) {
             var decimal = settings.language.decimal;
-            return util.is.htmlNum(d, decimal, true, false);
+            return util.is.htmlNum(d, decimal, true, true);
         },
         oneOf: function (d, settings) {
             // At least one data point must contain a numeric value
@@ -8604,10 +8642,8 @@ const header = (settings, cell, classes) => {
             var orderSpan = cell.find('.dt-column-order');
             orderSpan
                 .attr('role', 'button')
-                .attr('aria-label', orderable
-                ? col.ariaTitle +
-                    ctx.api.i18n('aria.orderable' + ariaType)
-                : col.ariaTitle);
+                .attr('aria-label', col.ariaTitle +
+                ctx.api.i18n('aria.orderable' + ariaType));
             if (tabIndex !== -1) {
                 orderSpan.attr('tabindex', tabIndex);
             }
@@ -8849,7 +8885,7 @@ const ext = {
      * Software version
      *  @type string
      */
-    version: '3.1.5'
+    version: '3.1.8'
 };
 //
 // Backwards compatibility. Alias to pre 1.10 Hungarian notation counter parts

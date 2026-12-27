@@ -1,0 +1,13 @@
+{
+  "name": "@uisamplespark/bootstrap",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@makeboldspark/core": "*",
+    "@makeboldspark/react": "*",
+    "bootstrap": "^5.3.9",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

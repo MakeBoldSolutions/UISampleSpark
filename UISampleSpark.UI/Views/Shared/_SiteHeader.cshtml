@@ -14,6 +14,8 @@
         ("07", "Vue", "/EmployeeVue"),
         ("08", "htmx", "/EmployeeHtmx"),
         ("09", "Blazor Server", "/EmployeeBlazor"),
+        ("10", "React + Bootstrap", "/react/bootstrap"),
+        ("11", "React + Tailwind", "/react/tailwind"),
     };
     var onPattern = patterns.Any(p => IsActive(p.Route));
 }
@@ -37,7 +39,7 @@
                         <a class="nav-link dropdown-toggle @(onPattern ? "active" : "")" href="#" id="patternsMenu" role="button"
                             data-bs-toggle="dropdown" aria-expanded="false">Patterns</a>
                         <ul class="dropdown-menu dropdown-menu-end pattern-menu" aria-labelledby="patternsMenu">
-                            <li><a class="dropdown-item" href="/#patterns"><span class="num"></span>Compare all nine</a></li>
+                            <li><a class="dropdown-item" href="/#patterns"><span class="num"></span>Compare all eleven</a></li>
                             <li><hr class="dropdown-divider" /></li>
                             @foreach (var p in patterns)
                             {

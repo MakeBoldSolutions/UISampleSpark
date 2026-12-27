@@ -89,7 +89,7 @@ public static class EmployeeEndpoints
         if (!result.Success)
             return Results.BadRequest(new { error = result.Message });
 
-        return Results.Created($"/api/employee/{employee.Id}", employee);
+        return Results.Created($"/api/employee/{result.Resource!.Id}", result.Resource);
     }
 
     private static async Task<IResult> PutAsync(

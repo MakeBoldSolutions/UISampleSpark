@@ -17,6 +17,17 @@ public static class OpenApiExtensions
     {
         services.AddOpenApi(options =>
         {
+            // The legacy C# enum supplies initial UI choices; API identifiers also include newly created departments.
+            options.AddSchemaTransformer((schema, context, cancellationToken) =>
+            {
+                if (context.JsonTypeInfo.Type == typeof(EmployeeDepartmentEnum))
+                {
+                    schema.Enum = null;
+                    schema.Description = "Department identifier from /api/department, including departments created after startup.";
+                }
+                return Task.CompletedTask;
+            });
+
             // Document-level metadata: info, security schemes, and tag descriptions
             options.AddDocumentTransformer((document, context, cancellationToken) =>
             {
@@ -70,8 +81,13 @@ public static class OpenApiExtensions
                     new OpenApiTag
                     {
                         Name = "Department",
-                        Description = "Query departments and optionally include their employee rosters. " +
+                        Description = "Create, query, update, and delete empty departments; optionally include employee rosters. " +
                                       "All operations require a valid `X-API-Key` header."
+                    },
+                    new OpenApiTag
+                    {
+                        Name = "Integrations",
+                        Description = "Normalized third-party data through server-owned clients, with timeouts and caching."
                     },
                     new OpenApiTag
                     {
