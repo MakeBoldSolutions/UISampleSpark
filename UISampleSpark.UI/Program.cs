@@ -98,6 +98,8 @@ app.MapApiTestSpark(options =>
     options.OpenApiUrl = "/openapi/v1.json";
     options.AuthScheme = "ApiKey";
     options.EnableDemoIntegrations = false;
+    // The API page is part of the public demo. From version 5 it is off in Production unless this is set.
+    options.AllowAllEnvironments = true;
 });
 
 // Request pipeline
