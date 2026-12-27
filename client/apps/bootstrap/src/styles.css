@@ -1,0 +1,47 @@
+@import "../../../brand.css";
+:root, [data-bs-theme="dark"] {
+  --bs-body-font-family: var(--spark-body); --bs-body-bg: var(--spark-page);
+  --bs-body-color: var(--spark-text); --bs-heading-color: var(--spark-text);
+  --bs-secondary-color: var(--spark-muted); --bs-border-color: var(--spark-line);
+  --bs-primary-rgb: 152, 36, 7; --bs-link-color: var(--spark-brand);
+  --bs-link-hover-color: var(--spark-brand-hover);
+}
+body { min-width: 320px; }
+h1, h2, .brand { font-family: var(--spark-display); letter-spacing: -.035em; }
+h1 { font-size: clamp(2.15rem, 4.2vw, 3.5rem); font-weight: 700; line-height: 1.15; }
+.demo-header { background: var(--spark-panel); }
+.brand { color: var(--spark-text); display: inline-flex; align-items: center; gap: .65rem; font-size: 1.3rem; font-weight: 700; text-decoration: none; }
+.brand span, .brand-accent { color: var(--spark-brand); }
+.brand span { margin-left: -.65rem; }
+.demo-tab { color: var(--spark-muted); font-size: .9rem; text-decoration: none; padding: .5rem .7rem; border-radius: .35rem; }
+.demo-tab.active { color: var(--spark-brand); background: var(--spark-brand-soft); font-weight: 700; }
+.eyebrow { font-size: .68rem; letter-spacing: .16em; font-weight: 750; color: var(--spark-brand); }
+.directory-hero { padding-block: 3.5rem 2.75rem; }
+.hero-description { color: var(--spark-muted); max-width: 37rem; font-size: 1.12rem; margin-top: 1.25rem; margin-bottom: 0; }
+.framework-note { display: flex; align-items: center; gap: 1rem; padding: 1.5rem; border-left: 2px solid var(--spark-line); }
+.framework-glyph { background: #702cf4; color: #fff; font-family: system-ui, sans-serif; font-size: 2.2rem; font-weight: 700; border-radius: .75rem; width: 3.6rem; height: 3.6rem; display: grid; place-items: center; }
+.stat-card { display: flex; gap: 1.25rem; padding: 1.3rem; background: var(--spark-panel); border: 1px solid var(--spark-line); border-radius: .5rem; }
+.stat-index { color: var(--spark-brand); font-family: monospace; font-size: .75rem; padding-top: .4rem; }
+.stat-card strong { display: block; font-size: 1.6rem; line-height: 1.25; font-weight: 700; }
+.stat-card div > span { font-size: .62rem; font-weight: 650; letter-spacing: .12em; color: var(--spark-muted); }
+.directory-card { background: var(--spark-panel); overflow: hidden; }
+.directory-card .card-header, .directory-card .card-footer { background: transparent; }
+.directory-table { --bs-table-bg: var(--spark-panel); --bs-table-color: var(--spark-text); }
+.directory-table th, .directory-table td { padding: 1rem 1.25rem; }
+.directory-table thead th { background: var(--spark-soft); color: var(--spark-muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; }
+.directory-table tbody th { font-weight: 600; min-width: 15rem; }
+.employee-id { display: block; font-size: .72rem; color: var(--spark-muted); font-weight: 400; }
+.avatar { display: grid; place-items: center; background: var(--spark-brand-soft); color: var(--spark-brand); border: 1px solid var(--spark-line); border-radius: 50%; width: 2.4rem; height: 2.4rem; flex-shrink: 0; font-size: .75rem; font-weight: 700; }
+.department-badge { display: inline-block; padding: .25rem .6rem; background: var(--spark-soft); border-radius: .25rem; font-size: .8rem; white-space: nowrap; }
+.btn { transition: box-shadow .15s ease-in-out; }
+.btn-primary { --bs-btn-bg: #982407; --bs-btn-border-color: #982407; --bs-btn-hover-bg: #761c06; --bs-btn-hover-border-color: #761c06; --bs-btn-active-bg: #761c06; --bs-btn-disabled-bg: #982407; --bs-btn-disabled-border-color: #982407; }
+.btn-outline-primary { --bs-btn-color: var(--spark-brand); --bs-btn-border-color: var(--spark-brand); --bs-btn-hover-bg: #982407; --bs-btn-hover-border-color: #982407; --bs-btn-hover-color: #fff; }
+.btn-outline-secondary { --bs-btn-color: var(--spark-muted); --bs-btn-border-color: var(--spark-line); --bs-btn-hover-color: var(--spark-text); --bs-btn-hover-bg: var(--spark-soft); --bs-btn-hover-border-color: var(--spark-line); }
+.btn-outline-danger { --bs-btn-color: var(--spark-danger); --bs-btn-border-color: var(--spark-danger); }
+.form-control:focus, .form-select:focus { border-color: var(--spark-brand); box-shadow: 0 0 0 .2rem #c6620c30; }
+.employee-dialog { border: 1px solid var(--spark-line); border-radius: .75rem; padding: 0; width: min(35rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); color: var(--spark-text); background: var(--spark-panel); box-shadow: 0 24px 80px #0004; }
+.employee-dialog::backdrop { background: #16161199; }
+.integration-card { background: var(--spark-soft); border-radius: .5rem; }
+.text-link { color: var(--spark-brand); font-weight: 650; text-decoration: none; }
+.skip-link { position: absolute; top: 1rem; left: 1rem; z-index: 10; background: var(--spark-panel); padding: 1rem; }
+@media (max-width: 767px) { .directory-hero { padding-block: 2rem; } .framework-note { border-left: 0; padding: 0; } }

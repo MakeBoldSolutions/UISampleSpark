@@ -190,6 +190,8 @@ PublishScripts/
 *.nupkg
 # The packages folder can be ignored because of Package Restore
 **/[Pp]ackages/*
+# Internal npm workspace source is maintained code, not restored NuGet packages.
+!/client/packages/*
 # except build/, which is used as an MSBuild target.
 !**/[Pp]ackages/build/
 # Uncomment if necessary however generally it will be regenerated when needed
@@ -419,4 +421,8 @@ ApplicationInsights.config
 nul
 
 # DevSpark - personal overrides (never commit)
+/UISampleSpark.UI/wwwroot/react/
+/client/coverage/
+/client/test-results/
+/client/playwright-report/
 .documentation/*/commands/

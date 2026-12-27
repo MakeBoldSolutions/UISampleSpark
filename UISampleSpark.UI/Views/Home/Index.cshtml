@@ -1,6 +1,6 @@
 @{
-    ViewBag.Title = "One problem. Nine ways to build it. | ASP.NET Core UI patterns";
-    ViewBag.MetaDescription = "The same employee directory built nine ways — MVC, Razor Pages, jQuery, vanilla JavaScript, React, Vue, htmx and Blazor — inside one ASP.NET Core app. A Make Bold Spark open-source project.";
+    ViewBag.Title = "One problem. Eleven ways to build it. | ASP.NET Core UI patterns";
+    ViewBag.MetaDescription = "The same employee directory built eleven ways, including React with Bootstrap and Tailwind, inside one ASP.NET Core app. A Make Bold Spark open-source project.";
     ViewBag.MetaKeywords = "ASP.NET Core, UI patterns, MVC, Razor Pages, React, Vue, htmx, Blazor, SPA, REST API, Docker, Make Bold Spark";
     ViewData["FlushMain"] = true;
 
@@ -33,6 +33,12 @@
         new { Num = "09", Kind = "server", KindLabel = "Server", Name = "Blazor Server", Route = "/EmployeeBlazor",
               Text = "C# components with live updates over SignalR. One language from the database to the button.",
               Tags = new[] { ("C# components", ""), ("SignalR", "tag-info") } },
+        new { Num = "10", Kind = "client", KindLabel = "Client", Name = "React + Bootstrap", Route = "/react/bootstrap/",
+              Text = "A compiled React application with Bootstrap tables and forms. Shared hooks and validation call the same .NET employee API.",
+              Tags = new[] { ("Shared React hooks", ""), ("Bootstrap 5", "tag-brand") } },
+        new { Num = "11", Kind = "client", KindLabel = "Client", Name = "React + Tailwind", Route = "/react/tailwind/",
+              Text = "The same directory behavior in a Tailwind card layout, with semantic tokens and independent styles. Every data request goes through .NET.",
+              Tags = new[] { ("Shared React hooks", ""), ("Tailwind CSS 4", "tag-brand") } },
     };
 }
 
@@ -41,9 +47,9 @@
         <div class="row g-5 align-items-center">
             <div class="col-lg-7">
                 <span class="eyebrow">Open source · .NET 10 · Make Bold Spark</span>
-                <h1>One problem.<br /><span class="accent">Nine ways</span> to build it.</h1>
+                <h1>One problem.<br /><span class="accent">Eleven ways</span> to build it.</h1>
                 <p class="lead">
-                    The same employee directory, built nine ways — from classic MVC to Blazor — inside one
+                    The same employee directory, built eleven ways — from classic MVC to React and Blazor — inside one
                     ASP.NET Core app. See the trade-offs side by side before you commit your team to one.
                 </p>
                 <div class="d-flex flex-wrap gap-2 pt-3">
@@ -54,7 +60,7 @@
             <div class="col-lg-5">
                 <div class="route-panel">
                     <header>
-                        <span class="eyebrow">One domain · nine routes</span>
+                        <span class="eyebrow">One domain · eleven implementations</span>
                         <code>EmployeeDto</code>
                     </header>
                     <ul>
@@ -100,7 +106,7 @@
                 </p>
             </div>
             <div class="pattern-filter d-flex flex-wrap gap-2" role="group" aria-label="Filter patterns">
-                <button type="button" class="btn btn-outline-secondary" data-filter="all" aria-pressed="true">All nine</button>
+                <button type="button" class="btn btn-outline-secondary" data-filter="all" aria-pressed="true">All eleven</button>
                 <button type="button" class="btn btn-outline-secondary" data-filter="server" aria-pressed="false">Server-rendered</button>
                 <button type="button" class="btn btn-outline-secondary" data-filter="hybrid" aria-pressed="false">Hybrid</button>
                 <button type="button" class="btn btn-outline-secondary" data-filter="client" aria-pressed="false">Client-side</button>
@@ -145,7 +151,7 @@
             </div>
             <div class="col-lg-7">
                 <ul class="hood-list">
-                    <li><strong>REST API + OpenAPI</strong><span>Versioned endpoints at <code>/api/v1/employee</code>, standard verbs, ProblemDetails errors.</span></li>
+                    <li><strong>REST API + OpenAPI</strong><span>Employee endpoints at <code>/api/employee</code>, department lookups and server-owned third-party integrations.</span></li>
                     <li><strong>Clean architecture</strong><span>Domain, repository and web layers. DTOs, never EF entities, reach the UI.</span></li>
                     <li><strong>Pivot reporting</strong><span>Slice the same data with PivotTable.js and Plotly renderers.</span></li>
                     <li><strong>Health and telemetry</strong><span>Health checks at <code>/health</code> and Application Insights.</span></li>

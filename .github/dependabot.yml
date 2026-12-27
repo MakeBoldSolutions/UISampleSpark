@@ -71,7 +71,9 @@ updates:
 
   # npm dependencies
   - package-ecosystem: "npm"
-    directory: "/UISampleSpark.UI"
+    directories:
+      - "/UISampleSpark.UI"
+      - "/client"
     schedule:
       interval: "weekly"
       day: "wednesday"

@@ -80,7 +80,34 @@
     </Content>
   </ItemGroup>
 
-  <!-- Add targets for npm -->
+  <PropertyGroup>
+    <ReactWorkspace>$(MSBuildProjectDirectory)/../client</ReactWorkspace>
+    <!-- Discover generated hashes after Vite runs, never from the previous build. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);wwwroot/react/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <ReactSource Include="$(ReactWorkspace)/apps/**/*;$(ReactWorkspace)/packages/**/*;$(ReactWorkspace)/*.ts;$(ReactWorkspace)/*.css;$(ReactWorkspace)/package*.json"
+                 Exclude="$(ReactWorkspace)/**/node_modules/**" />
+  </ItemGroup>
+
+  <Target Name="InstallReactDependencies" Condition="'$(SkipClientBuild)' != 'true'"
+          Inputs="$(ReactWorkspace)/package.json;$(ReactWorkspace)/package-lock.json;@(ReactSource->WithMetadataValue('Extension', '.json'))"
+          Outputs="$(ReactWorkspace)/node_modules/.package-lock.json">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ReactWorkspace)" />
+  </Target>
+  <Target Name="BuildReactAssets" BeforeTargets="BeforeBuild;ComputeFilesToPublish"
+          DependsOnTargets="InstallReactDependencies" Condition="'$(SkipClientBuild)' != 'true'"
+          Inputs="@(ReactSource)" Outputs="wwwroot/react/bootstrap/index.html;wwwroot/react/tailwind/index.html">
+    <Exec Command="npm run build" WorkingDirectory="$(ReactWorkspace)" />
+  </Target>
+  <Target Name="IncludeReactAssets" AfterTargets="BuildReactAssets" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <Content Remove="wwwroot/react/**" />
+      <Content Include="wwwroot/react/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Add targets for the original CDN/vanilla demos. -->
   <Target Name="CheckForNpm" BeforeTargets="NpmInstall">
     <Exec Command="npm --version" ContinueOnError="true">
       <Output TaskParameter="ExitCode" PropertyName="ErrorCode" />
