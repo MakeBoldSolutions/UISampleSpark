@@ -1,5 +1,5 @@
 {
-  "openapi": "3.1.1",
+  "openapi": "3.2.0",
   "info": {
     "title": "UI Sample Spark API",
     "description": "Employee management REST API for the UI Sample Spark educational project.\r\n\r\nDemonstrates ASP.NET Core minimal APIs alongside MVC, Razor Pages, Blazor,\r\nReact, Vue, and htmx — with per-IP rate limiting, API key authentication,\r\nand RFC 7807 ProblemDetails error responses.\r\n\r\n**Authentication:** All `/api/*` endpoints require an `X-API-Key` header.\r\nContact the site owner to obtain a valid key.",
@@ -622,6 +622,12 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "429": {
+            "description": "Too Many Requests"
+          },
           "502": {
             "description": "Bad Gateway",
             "content": {
@@ -641,12 +647,6 @@
                 }
               }
             }
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "429": {
-            "description": "Too Many Requests"
           }
         }
       }
@@ -665,37 +665,25 @@
             "$ref": "#/components/schemas/BuildVersion"
           },
           "features": {
-            "type": [
-              "null",
-              "object"
-            ],
+            "type": "object",
             "additionalProperties": {
               "type": "string"
             }
           },
           "messages": {
-            "type": [
-              "null",
-              "array"
-            ],
+            "type": "array",
             "items": {
               "type": "string"
             }
           },
           "region": {
-            "type": [
-              "null",
-              "string"
-            ]
+            "type": "string"
           },
           "status": {
             "$ref": "#/components/schemas/ServiceStatus"
           },
           "tests": {
-            "type": [
-              "null",
-              "object"
-            ],
+            "type": "object",
             "additionalProperties": {
               "type": "string"
             }

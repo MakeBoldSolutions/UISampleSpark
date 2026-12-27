@@ -142,7 +142,7 @@ public static class StructuredDataHelper
                 new
                 {
                     type = "HowToSupply",
-                    name = ".NET 10 SDK"
+                    name = ".NET 11 SDK"
                 }
             },
             tool = new[]
@@ -225,7 +225,7 @@ public static class StructuredDataHelper
             runtimePlatform = new[]
             {
                 "ASP.NET Core",
-                ".NET 10"
+                ".NET 11"
             }
         };
 

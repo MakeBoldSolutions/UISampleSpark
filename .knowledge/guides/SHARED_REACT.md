@@ -22,7 +22,7 @@ Employee data uses a thirty-second in-memory cache, never localStorage. Mutation
 
 ## Run and verify
 
-Requires the repository's .NET 10 SDK and Node.js 24.15+ or 26+.
+Requires the repository's .NET 11 SDK and Node.js 24.15+ or 26+.
 
 From the repository root:
 

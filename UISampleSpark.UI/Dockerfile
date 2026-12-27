@@ -1,7 +1,7 @@
-# Pin the .NET 10 runtime/SDK so restore supports net10.0
-ARG DOTNET_VERSION=10.0
+# Use the supported .NET 11 runtime/SDK channel; global.json pins the minimum SDK.
+ARG DOTNET_VERSION=11.0
 
-# Use the stable .NET 10 ASP.NET runtime as the base image (Alpine for security)
+# Use the stable .NET 11 ASP.NET runtime as the base image (Alpine for security)
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION}-alpine AS base
 
 # Update Alpine packages to get latest security patches
@@ -29,7 +29,7 @@ RUN addgroup -S -g 10001 appgroup && adduser -S -u 10001 appuser -G appgroup
 WORKDIR /app
 EXPOSE 8080
 
-# Use the stable .NET 10 SDK image for building the application
+# Use the stable .NET 11 SDK image for building the application
 FROM mcr.microsoft.com/dotnet/sdk:${DOTNET_VERSION} AS build
 WORKDIR /src
 
@@ -64,6 +64,7 @@ RUN apt-get update && \
 # Copy solution and nuget configuration
 COPY ["UISampleSpark.sln", "./"]
 COPY ["nuget.config", "./"]
+COPY ["global.json", "./"]
 
 # Copy all project files - ensuring proper directory structure
 COPY ["UISampleSpark.UI/*.csproj", "UISampleSpark.UI/"]
