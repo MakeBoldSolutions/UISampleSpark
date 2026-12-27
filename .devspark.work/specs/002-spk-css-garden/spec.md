@@ -42,9 +42,9 @@ The two compiled React demos become one app that works with every theme. Bootstr
 | D2 | New and updated Bootstrap themes go in that package, starting with Make Bold | This repository holds no Bootstrap theme source. A theme change is a package release followed by an upgrade here. |
 | D3 | The compiled React demos become one app that uses only `spk-` classes | One set of components works with Bootstrap and Tailwind themes. This replaces the ADR-004 rule that each design system keeps its own markup, so it needs a new ADR. |
 
-### Proposed, for the maintainer to confirm
+### Confirmed by the maintainer on 2026-12-27
 
-| # | Question | Proposal |
+| # | Question | Answer |
 | --- | --- | --- |
 | P1 | Does the garden keep its server-rendered pages now that React uses the contract? | Yes. Razor Pages prove the same themes work without JavaScript. Dropping them would remove plan phases 4 and 5. |
 | P2 | What happens to `/react/bootstrap/` and `/react/tailwind/`? | Both redirect to `/react/` with a starting theme from that framework. Patterns 10 and 11 become one, so the site shows ten patterns instead of eleven. |

@@ -8,6 +8,14 @@ on:
       - '**.csproj'
       - 'client/**'
       - 'UISampleSpark.UI/Views/**'
+      - 'UISampleSpark.UI/Pages/**'
+      - 'UISampleSpark.UI/Components/**'
+      - 'UISampleSpark.UI/wwwroot/**'
+      - 'UISampleSpark.UI/build.js'
+      - 'UISampleSpark.UI/package*.json'
+      - 'UISampleSpark.UI/appsettings*.json'
+      - 'global.json'
+      - 'nuget.config'
       - '.github/workflows/test-build.yml'
   pull_request:
     branches: [ "main" ]

@@ -12,7 +12,7 @@ participants:
 # Implementation Plan: SPK CSS Garden
 
 **Branch**: `main` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
-**Status**: Draft. It uses the proposed answers P1 to P6 in the spec. The analyze and critic gates have not run.
+**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. The analyze and critic gates have not run.
 
 ## Summary
 
@@ -22,7 +22,7 @@ Start with React, because the current app already has the tables, forms and dial
 
 | Phase | Repository | Work | Done when | Requirements |
 | --- | --- | --- | --- | --- |
-| **0. Prepare** | UISampleSpark | Confirm P1 to P6. Write the ADR that replaces the separate-markup rule in ADR-004. Fix the CI triggers. | A change to a Razor Page alone starts Test & Build | FR-031 |
+| **0. Prepare** | UISampleSpark | Write the ADR that replaces the separate-markup rule in ADR-004. Fix the CI triggers. | A change to a Razor Page alone starts Test & Build | FR-031 |
 | **1. Spike** | UISampleSpark | Merge the two React apps into one with `spk-` classes. Try three themes: Sketchy (Bootstrap), a plain Make Bold (Bootstrap) and a Make Bold (Tailwind). Prototype the Bootstrap stylesheet generator. | Markup is identical in all three, light and dark. Sketchy still looks like Sketchy. The contract is frozen. | FR-001, 004, 005, 010 to 013, 017 |
 | **2. Package 5.4.0** | NuGet | Add the contract file, the generator, an `spk-` stylesheet for every theme and the finished Make Bold theme. Fix or exclude themes that fail contrast. | The suite's checks pass and the maintainer approves the release | FR-014, 016 to 018, 028 |
 | **3. React release** | UISampleSpark | Use package 5.4.0. Add the theme catalog, cookie, `?theme=`, picker, redirects and contract tests. Run the browser tests under both frameworks. Update the copy to ten patterns. | The two old apps are gone and no feature is lost | FR-002, 003, 015, 019, 021 to 025, 027, 030 |
@@ -30,7 +30,7 @@ Start with React, because the current app already has the tables, forms and dial
 | **5. Departments, dashboard and theme pages** | UISampleSpark | Add departments, stats, a server-rendered chart and `/Garden/Themes/{name}`. | Headcount matches the employee total | FR-006, 026 |
 | **6. Themes and release** | Both | Finish three themes per framework. Run accessibility and 360 px checks on every screen. Add the menu item, changelog and deployment checks. | Every success criterion passes on the live site | FR-020, 028, 029 |
 
-Phase 3 can go live on its own. Phases 4 and 5 depend on P1.
+Phase 3 can go live on its own.
 
 **Stop point:** if the generated Bootstrap stylesheet cannot keep a theme's look with identical markup, stop after phase 1 and review the contract before any package work.
 
@@ -144,4 +144,4 @@ ADR-004, ADR-005 and the shared React guide were added today and are not in `.kn
 
 ## Next step
 
-Confirm P1 to P6, then create `tasks.md` for phases 0 and 1 only. The spike can change later phases.
+Run phases 0 and 1, then review the spike before planning tasks for later phases.

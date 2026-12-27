@@ -1,7 +1,7 @@
 {
   "generated": {
     "by": "build-knowledge-index",
-    "at": "2026-10-12T03:49:18Z"
+    "at": "2026-12-27T22:58:18Z"
   },
   "roots": [
     {
@@ -78,6 +78,43 @@
         "Positive",
         "Negative",
         "Source"
+      ]
+    },
+    {
+      "id": "decisions-ADR-004",
+      "type": "authoritative-reference",
+      "form": "flat-document",
+      "role": "authoritative-reference",
+      "path": ".knowledge/decisions/ADR-004.md",
+      "title": "ADR-004: Shared React foundation inside UISampleSpark",
+      "headings": [
+        "ADR-004: Shared React foundation inside UISampleSpark",
+        "Decision",
+        "Consequences"
+      ]
+    },
+    {
+      "id": "decisions-ADR-005",
+      "type": "authoritative-reference",
+      "form": "flat-document",
+      "role": "authoritative-reference",
+      "path": ".knowledge/decisions/ADR-005.md",
+      "title": "ADR-005: Stable .NET 11 runtime and NuGet alignment",
+      "headings": [
+        "ADR-005: Stable .NET 11 runtime and NuGet alignment"
+      ]
+    },
+    {
+      "id": "decisions-ADR-006",
+      "type": "authoritative-reference",
+      "form": "flat-document",
+      "role": "authoritative-reference",
+      "path": ".knowledge/decisions/ADR-006.md",
+      "title": "ADR-006: One set of markup for Bootstrap and Tailwind themes",
+      "headings": [
+        "ADR-006: One set of markup for Bootstrap and Tailwind themes",
+        "Decision",
+        "Consequences"
       ]
     },
     {
@@ -322,6 +359,20 @@
         "Class: `IndexModel`",
         "Class: `DepartmentApiController`",
         "Class: `EmployeeApiController`"
+      ]
+    },
+    {
+      "id": "guides-SHARED_REACT",
+      "type": "authoritative-reference",
+      "form": "flat-document",
+      "role": "authoritative-reference",
+      "path": ".knowledge/guides/SHARED_REACT.md",
+      "title": "Shared React demos",
+      "headings": [
+        "Shared React demos",
+        "Routes and responsibilities",
+        "Run and verify",
+        "Third-party integration boundary"
       ]
     },
     {
