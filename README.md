@@ -2,7 +2,7 @@
 
 **Live Site**: [ui.makeboldspark.com](https://ui.makeboldspark.com)
 
-A .NET 10 (ASP.NET Core) application exploring multiple front-end technologies for building modern web user interfaces. This repository is an educational reference that compares UI patterns — MVC, Razor Pages, React, Vue, htmx, Blazor, and vanilla JavaScript SPA — using a common Employee/Department domain, with theming, containerization, and deployment examples.
+A .NET 11 (ASP.NET Core) application exploring multiple front-end technologies for building modern web user interfaces. This repository is an educational reference that compares UI patterns — MVC, Razor Pages, React, Vue, htmx, Blazor, and vanilla JavaScript SPA — using a common Employee/Department domain, with theming, containerization, and deployment examples.
 
 [![Docker Image](https://github.com/markhazleton/UISampleSpark/actions/workflows/docker-image.yml/badge.svg)](https://github.com/markhazleton/UISampleSpark/actions/workflows/docker-image.yml)
 [![CodeQL](https://github.com/markhazleton/UISampleSpark/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/markhazleton/UISampleSpark/actions/workflows/codeql-analysis.yml)
@@ -77,7 +77,7 @@ See the [CHANGELOG](CHANGELOG.md) for the full milestone timeline, and open `rep
 
 ---
 ## Technology Stack
-- .NET 10 / C#
+- .NET 11 / C#
 - ASP.NET Core MVC & Razor Pages
 - React 18 (CDN + Babel standalone for in-browser JSX)
 - React 19 + TypeScript + Vite (new Bootstrap and Tailwind applications in `client/`)
@@ -89,7 +89,7 @@ See the [CHANGELOG](CHANGELOG.md) for the full milestone timeline, and open `rep
 ---
 ## Getting Started
 ### Prerequisites
-- .NET 10 SDK
+- .NET 11 SDK (11.0.101 or a compatible newer stable SDK)
 - Node.js 24.15+ or 26+ and npm (the .NET build installs and compiles the React workspace)
 - (Optional) Docker
 

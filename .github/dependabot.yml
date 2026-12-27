@@ -49,7 +49,7 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       # Ignore major version updates for Microsoft packages to avoid breaking changes.
-      # This also covers Microsoft.OpenApi: ASP.NET Core 10 requires 2.x; revisit with a framework upgrade.
+      # This also covers Microsoft.OpenApi: ASP.NET Core 11 requires 3.x; review majors with framework upgrades.
       - dependency-name: "Microsoft.*"
         update-types: ["version-update:semver-major"]
     groups:

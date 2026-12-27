@@ -29,7 +29,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.300'
+          dotnet-version: '11.0.101'
           cache: true
           cache-dependency-path: |
             **/*.csproj
@@ -103,7 +103,7 @@ jobs:
       - name: Install ReportGenerator
         run: |
           for i in 1 2 3; do
-            dotnet tool install -g dotnet-reportgenerator-globaltool --version 5.4.8 && break
+            dotnet tool install -g dotnet-reportgenerator-globaltool --version 5.6.4 && break
             if [ "$i" -eq 3 ]; then
               echo "ReportGenerator install failed after 3 attempts"
               exit 1
