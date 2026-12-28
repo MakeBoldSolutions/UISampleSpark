@@ -12,7 +12,7 @@ participants:
 # Implementation Plan: SPK CSS Garden
 
 **Branch**: `main` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
-**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 4 are done. The analyze and critic gates have not run.
+**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 5 are done. The analyze and critic gates have not run.
 
 ## Summary
 
@@ -144,9 +144,4 @@ ADR-004, ADR-005 and the shared React guide were added today and are in `.knowle
 
 ## Next step
 
-Start phase 5.
-
-Open items for the next `WebSpark.Bootswatch` release:
-
-- FR-023: without JavaScript, pages always use light colors. The themes need dark rules for `prefers-color-scheme` when `data-bs-theme` is not set.
-- Brite animates its buttons even when the visitor asks for reduced motion.
+Start phase 6.

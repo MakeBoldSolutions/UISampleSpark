@@ -53,7 +53,7 @@
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.OpenApi" Version="3.11.1" />
-    <PackageReference Include="WebSpark.Bootswatch" Version="5.4.0" />
+    <PackageReference Include="WebSpark.Bootswatch" Version="5.4.1" />
     <PackageReference Include="Westwind.AspNetCore.Markdown" Version="3.41.0" />
   </ItemGroup>
 

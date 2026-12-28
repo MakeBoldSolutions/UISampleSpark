@@ -1,8 +1,12 @@
+using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using UISampleSpark.Core.Interfaces;
 using UISampleSpark.Core.Models;
+using UISampleSpark.Core.Models.Data;
+using UISampleSpark.UI.Themes;
 
 namespace UISampleSpark.UI.Tests;
 
@@ -126,6 +130,77 @@ public sealed class GardenTests
         StringAssert.Contains(await client.GetStringAsync("/Garden/Employees").ConfigureAwait(false), "data-theme=\"sketchy\"");
         StringAssert.Contains(await client.GetStringAsync("/react/").ConfigureAwait(false), "data-theme=\"sketchy\"");
         StringAssert.Contains(await client.GetStringAsync("/Garden/Employees?theme=nope").ConfigureAwait(false), "data-theme=\"sketchy\"");
+    }
+
+    [TestMethod]
+    public async Task Dashboard_HeadcountsAddUpToEveryEmployee()
+    {
+        using HttpClient client = _factory!.CreateClient();
+        using IServiceScope scope = _factory.Services.CreateScope();
+        string name = $"Empty {Guid.NewGuid():N}";
+        await scope.ServiceProvider.GetRequiredService<IDepartmentService>().SaveAsync(null, name, "", default).ConfigureAwait(false);
+        var data = scope.ServiceProvider.GetRequiredService<EmployeeContext>();
+        // The department field is required, so only an id without a department leaves an employee unassigned.
+        var unassigned = new Employee { Name = "No Department", Age = 30, State = "TX", Country = "USA", ProfilePicture = "default.jpg", DepartmentId = 987654 };
+        data.Employees.Add(unassigned);
+        await data.SaveChangesAsync().ConfigureAwait(false);
+        try
+        {
+            string html = await client.GetStringAsync("/Garden").ConfigureAwait(false);
+
+            int[] counts = [.. Regex.Matches(html, @"<strong>(\d+)</strong>\s*</div>\s*<svg").Select(match => int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture))];
+            int departments = await data.Departments.CountAsync().ConfigureAwait(false);
+            Assert.HasCount(departments + 1, counts);
+            Assert.AreEqual(await CountAsync().ConfigureAwait(false), counts.Sum());
+            StringAssert.Contains(html, $"<strong>{counts.Sum()}</strong><span>Employees</span>");
+            StringAssert.Contains(html, $"<strong>{departments}</strong><span>Departments</span>");
+            StringAssert.Contains(html, $">{name}</a>");
+            StringAssert.Contains(html, "<span>Unassigned</span>");
+            StringAssert.Contains(html, "<rect width=\"100%\"");
+        }
+        finally
+        {
+            data.Employees.Remove(unassigned);
+            await data.SaveChangesAsync().ConfigureAwait(false);
+        }
+    }
+
+    [TestMethod]
+    public async Task Departments_ShowTheirEmployees()
+    {
+        using HttpClient client = _factory!.CreateClient();
+        using IServiceScope scope = _factory.Services.CreateScope();
+        DepartmentDto it = await scope.ServiceProvider.GetRequiredService<IEmployeeService>().FindDepartmentByIdAsync(2, default).ConfigureAwait(false);
+        Assert.IsNotEmpty(it.Employees);
+
+        StringAssert.Contains(await client.GetStringAsync("/Garden/Departments").ConfigureAwait(false), $"<span class=\"spk-badge\">{it.Employees.Length} employee");
+        string html = await client.GetStringAsync("/Garden/Departments/Details/2").ConfigureAwait(false);
+        Assert.HasCount(it.Employees.Length, Regex.Matches(html, "class=\"spk-row\""));
+        Assert.HasCount(it.Employees.Length, Regex.Matches(html, "<span class=\"spk-badge\">IT</span>"));
+
+        using HttpResponseMessage missing = await client.GetAsync("/Garden/Departments/Details/999999").ConfigureAwait(false);
+        Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
+    }
+
+    [TestMethod]
+    public async Task EveryThemeHasAPageWithItsFacts()
+    {
+        using HttpClient client = _factory!.CreateClient();
+        string list = await client.GetStringAsync("/Garden/Themes").ConfigureAwait(false);
+
+        foreach (SpkTheme theme in _factory.Services.GetRequiredService<SpkThemeCatalog>().Themes)
+        {
+            StringAssert.Contains(list, $"/Garden/Themes/{theme.Id}\"");
+            string html = await client.GetStringAsync($"/Garden/Themes/{theme.Id}").ConfigureAwait(false);
+            StringAssert.Contains(html, $"<span class=\"spk-badge\">{theme.Framework}</span>");
+            StringAssert.Contains(html, $"<p class=\"spk-lead\">{theme.Intent}</p>");
+            StringAssert.Contains(html, $"href=\"{theme.SourceUrl}\"");
+            int size = (await client.GetByteArrayAsync(theme.Href).ConfigureAwait(false)).Length;
+            StringAssert.Contains(html, $"{(size + 512) / 1024} KB before compression");
+        }
+
+        using HttpResponseMessage missing = await client.GetAsync("/Garden/Themes/nope").ConfigureAwait(false);
+        Assert.AreEqual(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [TestMethod]

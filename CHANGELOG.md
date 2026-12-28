@@ -37,6 +37,11 @@ built on the Make Bold Solutions design system.
   Make Bold card layout (Tailwind CSS). The old addresses redirect. The site now shows ten patterns.
 - **CSS Garden employee pages**: `/Garden/Employees` lists, shows, adds, edits and deletes employees in
   server-rendered pages that use the same themes as the React app. They work without JavaScript.
+- **CSS Garden dashboard, departments and theme pages**: `/Garden` shows headcounts in a chart drawn by the
+  server, `/Garden/Departments` lists each department's employees, and `/Garden/Themes` explains how each
+  theme was built.
+- **Dark mode without JavaScript**: garden pages follow the system setting when scripts are off. This uses
+  `WebSpark.Bootswatch` 5.4.1.
 - **API request limit**: The limit of 100 requests a minute can be changed with `RateLimiting:RequestsPerMinute`.
 
 #### Removed

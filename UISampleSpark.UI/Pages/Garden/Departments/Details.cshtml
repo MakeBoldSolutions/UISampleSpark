@@ -1,0 +1,40 @@
+@page "{id:int}"
+@model UISampleSpark.UI.Pages.Garden.Departments.DetailsModel
+@if (Model.Department is not { } department)
+{
+    ViewData["Title"] = "Department not found";
+    <section class="spk-section">
+        <p class="spk-eyebrow">Not found</p>
+        <h1 class="spk-title">This department does not exist.</h1>
+        <p class="spk-lead">Another visitor may have deleted it, or the data was reset when the server restarted.</p>
+    </section>
+    <div class="spk-toolbar"><a class="spk-btn spk-btn--primary" asp-page="Index">Back to departments</a></div>
+    return;
+}
+@{
+    ViewData["Title"] = department.Name;
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">Department @department.Id</p>
+    <h1 class="spk-title">@department.Name</h1>
+    @if (!string.IsNullOrWhiteSpace(department.Description) && department.Description != department.Name)
+    {
+        <p class="spk-lead">@department.Description</p>
+    }
+</section>
+<section class="spk-card" aria-labelledby="list-title">
+    <div class="spk-toolbar">
+        <h2 id="list-title">Employees</h2>
+        <span class="spk-badge">@Model.Employees.Count</span>
+    </div>
+    @if (Model.Employees.Count == 0)
+    {
+        <p class="spk-empty">Nobody works in this department yet.</p>
+    }
+    else
+    {
+        <partial name="../Employees/_EmployeeTable.cshtml" model="Model.Employees" />
+    }
+    <div class="spk-toolbar"><a class="spk-link" asp-page="Index">All departments</a></div>
+</section>
+<partial name="../Employees/_DeleteDialog.cshtml" />

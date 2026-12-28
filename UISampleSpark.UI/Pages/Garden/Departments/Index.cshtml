@@ -1,0 +1,33 @@
+@page
+@model UISampleSpark.UI.Pages.Garden.Departments.IndexModel
+@{
+    ViewData["Title"] = "Departments";
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">Departments</p>
+    <h1 class="spk-title">Who works where.</h1>
+    <p class="spk-lead">Open a department to see its employees. To add or change departments, use the <a class="spk-link" href="/react/">React version</a>.</p>
+</section>
+@if (Model.Departments.Count == 0)
+{
+    <p class="spk-empty">There are no departments yet.</p>
+}
+else
+{
+    <section class="spk-grid" aria-label="Departments">
+        @foreach (var department in Model.Departments)
+        {
+            int count = department.Employees?.Length ?? 0;
+            <article class="spk-card">
+                <div class="spk-toolbar">
+                    <h2><a class="spk-link" asp-page="Details" asp-route-id="@department.Id">@department.Name</a></h2>
+                    <span class="spk-badge">@count @(count == 1 ? "employee" : "employees")</span>
+                </div>
+                @if (!string.IsNullOrWhiteSpace(department.Description) && department.Description != department.Name)
+                {
+                    <p class="spk-muted">@department.Description</p>
+                }
+            </article>
+        }
+    </section>
+}

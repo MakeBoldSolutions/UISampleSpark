@@ -1,2 +1,57 @@
 @page
+@using System.Globalization
 @model UISampleSpark.UI.Pages.Garden.IndexModel
+@{
+    ViewData["Title"] = "Dashboard";
+    int largest = Math.Max(1, Model.Headcounts.Select(item => item.Count).DefaultIfEmpty().Max());
+    string perDepartment = (Model.DepartmentCount == 0 ? 0 : (double)Model.Total / Model.DepartmentCount).ToString("0.#", CultureInfo.InvariantCulture);
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">CSS Garden · Server-rendered</p>
+    <h1 class="spk-title">Plain HTML. Any theme.</h1>
+    <p class="spk-lead">ASP.NET Core writes these pages with the same class names as the React app, so the same themes work on both.</p>
+</section>
+<section class="spk-grid" aria-label="Directory overview">
+    <div class="spk-stat"><strong>@Model.Total</strong><span>Employees</span></div>
+    <div class="spk-stat"><strong>@Model.DepartmentCount</strong><span>Departments</span></div>
+    <div class="spk-stat"><strong>@perDepartment</strong><span>Employees per department</span></div>
+</section>
+<section class="spk-card" aria-labelledby="chart-title">
+    <div class="spk-toolbar">
+        <h2 id="chart-title">Employees by department</h2>
+        <a class="spk-link" asp-page="/Garden/Departments/Index">All departments</a>
+    </div>
+    @if (Model.Headcounts.Count == 0)
+    {
+        <p class="spk-empty">There are no departments yet.</p>
+    }
+    else
+    {
+        @* Each bar is decoration for the number beside it. The focus color is the one a theme must keep readable on its panels. *@
+        <div class="spk-chart" role="list" aria-labelledby="chart-title">
+            @foreach (var item in Model.Headcounts)
+            {
+                string width = (100.0 * item.Count / largest).ToString("0.##", CultureInfo.InvariantCulture);
+                <div role="listitem">
+                    <div class="spk-toolbar">
+                        @if (item.Id is { } id)
+                        {
+                            <a class="spk-link" asp-page="/Garden/Departments/Details" asp-route-id="@id">@item.Name</a>
+                        }
+                        else
+                        {
+                            <span>@item.Name</span>
+                        }
+                        <strong>@item.Count</strong>
+                    </div>
+                    <svg width="100%" height="12" aria-hidden="true"><rect width="@width%" height="12" rx="2" fill="var(--spk-color-focus)" /></svg>
+                </div>
+            }
+        </div>
+    }
+</section>
+<section class="spk-section">
+    <p class="spk-eyebrow">How this pattern works</p>
+    <h2>The server draws the chart.</h2>
+    <p class="spk-muted">Razor writes each bar as SVG, so the chart needs no script or chart library. The bars take their color from the theme.</p>
+</section>

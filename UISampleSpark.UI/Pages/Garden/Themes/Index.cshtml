@@ -1,0 +1,22 @@
+@page
+@model UISampleSpark.UI.Pages.Garden.Themes.IndexModel
+@{
+    ViewData["Title"] = "Themes";
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">Themes</p>
+    <h1 class="spk-title">One set of HTML, many designs.</h1>
+    <p class="spk-lead">Each theme is one stylesheet. Open a theme to see how it was built.</p>
+</section>
+<section class="spk-grid" aria-label="Themes">
+    @foreach (var item in Model.Themes)
+    {
+        <article class="spk-card">
+            <div class="spk-toolbar">
+                <h2><a class="spk-link" asp-page="Details" asp-route-name="@item.Id">@item.Name</a></h2>
+                <span class="spk-badge">@item.Framework</span>
+            </div>
+            <p class="spk-muted">@item.Intent</p>
+        </article>
+    }
+</section>

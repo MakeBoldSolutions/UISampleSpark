@@ -116,14 +116,16 @@ for (const design of themes) {
 }
 
 test('every theme reads the same .NET employee data', async ({ page, request }) => {
-  const response = await request.get('/api/employee?PageNumber=1&PageSize=1');
-  const people = await response.json() as { id: number; name: string }[];
-  const name = people[0]!.name;
+  // Use an employee that no other test changes.
+  const name = `Every Theme ${Date.now()}`;
+  const response = await request.post('/api/employee', { data: { id: 0, name, age: 30, state: 'TX', country: 'USA', department: 2, gender: 2 } });
+  const { id } = await response.json() as { id: number };
   for (const theme of themes) {
     await page.goto(`/react/?theme=${theme}`);
     await page.getByLabel('Search directory', { exact: true }).fill(name);
     await expect(page.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
   }
+  await request.delete(`/api/employee/${id}`);
 });
 
 test('directory API failures are recoverable without a page reload', async ({ page }) => {

@@ -6,9 +6,9 @@
 }
 <partial name="_Notice" model="Model.Notice" />
 <section class="spk-section">
-    <p class="spk-eyebrow">CSS Garden · Server-rendered</p>
-    <h1 class="spk-title">Plain HTML. Any theme.</h1>
-    <p class="spk-lead">ASP.NET Core writes these pages with the same class names as the React app, so the same themes work on both.</p>
+    <p class="spk-eyebrow">Employees</p>
+    <h1 class="spk-title">The team directory.</h1>
+    <p class="spk-lead">Changes here appear in every demo on this site.</p>
 </section>
 <section class="spk-card" aria-labelledby="list-title">
     <div class="spk-toolbar">
@@ -21,36 +21,7 @@
     }
     else
     {
-        <div class="spk-scroll">
-            <table class="spk-table" role="table" aria-labelledby="list-title">
-                <thead role="rowgroup">
-                    <tr role="row">
-                        <th scope="col" role="columnheader">Employee</th>
-                        <th scope="col" role="columnheader">Department</th>
-                        <th scope="col" role="columnheader">Location</th>
-                        <th scope="col" role="columnheader">Age</th>
-                        <th scope="col" role="columnheader">Actions</th>
-                    </tr>
-                </thead>
-                <tbody role="rowgroup">
-                    @foreach (var employee in Model.Employees)
-                    {
-                        <tr role="row" class="spk-row">
-                            <th scope="row" role="rowheader" data-label="Employee"><a class="spk-link" asp-page="Details" asp-route-id="@employee.Id">@employee.Name</a><span class="spk-muted">ID @employee.Id</span></th>
-                            <td role="cell" data-label="Department"><span class="spk-badge">@(string.IsNullOrEmpty(employee.DepartmentName) ? "Unassigned" : employee.DepartmentName)</span></td>
-                            <td role="cell" data-label="Location">@employee.State, @employee.Country</td>
-                            <td role="cell" data-label="Age">@employee.Age</td>
-                            <td role="cell" data-label="Actions">
-                                <div class="spk-actions">
-                                    <a class="spk-btn spk-btn--small" asp-page="Edit" asp-route-id="@employee.Id" aria-label="Edit @employee.Name">Edit</a>
-                                    <a class="spk-btn spk-btn--small" asp-page="Delete" asp-route-id="@employee.Id" aria-label="Delete @employee.Name" data-delete="@employee.Name">Delete</a>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+        <partial name="_EmployeeTable" model="Model.Employees" />
     }
     <div class="spk-toolbar">
         <span class="spk-muted">@Model.Total employees · Page @Model.PageNumber of @Model.PageCount</span>

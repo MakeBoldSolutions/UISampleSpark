@@ -3,15 +3,17 @@
     var theme = Catalog.Select(Context);
     Context.Response.Headers.CacheControl = "no-cache";
     Context.Response.Headers.Vary = "Cookie";
-    bool onEmployees = Context.Request.Path.StartsWithSegments("/Garden/Employees", StringComparison.OrdinalIgnoreCase);
+    string? Current(string path) => Context.Request.Path.StartsWithSegments(path, StringComparison.OrdinalIgnoreCase) ? "page" : null;
+    string? dashboard = string.Equals(Context.Request.Path.Value?.TrimEnd('/'), "/Garden", StringComparison.OrdinalIgnoreCase) ? "page" : null;
 }
 <!DOCTYPE html>
-<html lang="en" data-bs-theme="light">
+@* Without JavaScript, data-bs-theme stays unset and themes follow the system setting. *@
+<html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] | CSS Garden | UISampleSpark</title>
-    <meta name="description" content="Server-rendered employee pages that you can restyle with Bootstrap and Tailwind themes." />
+    <meta name="description" content="Server-rendered pages that you can restyle with Bootstrap and Tailwind themes." />
     <link rel="icon" href="/favicon.ico" />
     <script>
         (function () {
@@ -30,7 +32,10 @@
         <header class="spk-header">
             <a href="/" class="spk-brand"><img src="/images/brand/logo-mark.svg" width="40" height="22" alt="" />UISampleSpark</a>
             <nav aria-label="Garden" class="spk-nav">
-                <a href="/Garden/Employees" aria-current="@(onEmployees ? "page" : null)">Employees</a>
+                <a href="/Garden" aria-current="@dashboard">Dashboard</a>
+                <a href="/Garden/Employees" aria-current="@Current("/Garden/Employees")">Employees</a>
+                <a href="/Garden/Departments" aria-current="@Current("/Garden/Departments")">Departments</a>
+                <a href="/Garden/Themes" aria-current="@Current("/Garden/Themes")">Themes</a>
                 <a href="/react/">React version</a>
             </nav>
             <div class="spk-toolbar">

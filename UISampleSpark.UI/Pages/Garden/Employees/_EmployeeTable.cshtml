@@ -1,0 +1,32 @@
+@model IReadOnlyList<EmployeeDto>
+@* The page must have a heading with the id list-title. Roles are explicit because a theme may show the rows as cards. *@
+<div class="spk-scroll">
+    <table class="spk-table" role="table" aria-labelledby="list-title">
+        <thead role="rowgroup">
+            <tr role="row">
+                <th scope="col" role="columnheader">Employee</th>
+                <th scope="col" role="columnheader">Department</th>
+                <th scope="col" role="columnheader">Location</th>
+                <th scope="col" role="columnheader">Age</th>
+                <th scope="col" role="columnheader">Actions</th>
+            </tr>
+        </thead>
+        <tbody role="rowgroup">
+            @foreach (var employee in Model)
+            {
+                <tr role="row" class="spk-row">
+                    <th scope="row" role="rowheader" data-label="Employee"><a class="spk-link" asp-page="/Garden/Employees/Details" asp-route-id="@employee.Id">@employee.Name</a><span class="spk-muted">ID @employee.Id</span></th>
+                    <td role="cell" data-label="Department"><span class="spk-badge">@(string.IsNullOrEmpty(employee.DepartmentName) ? "Unassigned" : employee.DepartmentName)</span></td>
+                    <td role="cell" data-label="Location">@employee.State, @employee.Country</td>
+                    <td role="cell" data-label="Age">@employee.Age</td>
+                    <td role="cell" data-label="Actions">
+                        <div class="spk-actions">
+                            <a class="spk-btn spk-btn--small" asp-page="/Garden/Employees/Edit" asp-route-id="@employee.Id" aria-label="Edit @employee.Name">Edit</a>
+                            <a class="spk-btn spk-btn--small" asp-page="/Garden/Employees/Delete" asp-route-id="@employee.Id" aria-label="Delete @employee.Name" data-delete="@employee.Name">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

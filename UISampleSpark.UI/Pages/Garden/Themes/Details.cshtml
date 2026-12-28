@@ -1,0 +1,45 @@
+@page "/Garden/Themes/{name}"
+@model UISampleSpark.UI.Pages.Garden.Themes.DetailsModel
+@if (Model.Theme is not { } item)
+{
+    ViewData["Title"] = "Theme not found";
+    <section class="spk-section">
+        <p class="spk-eyebrow">Not found</p>
+        <h1 class="spk-title">There is no theme with this name.</h1>
+        <p class="spk-lead">It may have been removed or renamed.</p>
+    </section>
+    <div class="spk-toolbar"><a class="spk-btn spk-btn--primary" asp-page="/Garden/Themes/Index">See all themes</a></div>
+    return;
+}
+@{
+    ViewData["Title"] = $"{item.Name} theme";
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">Theme</p>
+    <h1 class="spk-title">@item.Name</h1>
+    <p class="spk-lead">@item.Intent</p>
+</section>
+<section class="spk-card" aria-label="Theme facts">
+    <ul class="spk-list">
+        <li><span>Framework</span><span class="spk-badge">@item.Framework</span></li>
+        <li><span>Stylesheet</span><a class="spk-link" href="@item.Href">@(Model.SizeInKb is { } size ? $"{size} KB before compression" : "Open file")</a></li>
+        <li><span>Source</span><a class="spk-link" href="@item.SourceUrl">View on GitHub</a></li>
+    </ul>
+    <div class="spk-toolbar">
+        <a class="spk-link" asp-page="/Garden/Themes/Index">All themes</a>
+        <a class="spk-btn spk-btn--primary" asp-page="/Garden/Index" asp-route-theme="@item.Id">Use this theme</a>
+    </div>
+</section>
+<section class="spk-section">
+    <p class="spk-eyebrow">How it was built</p>
+    @if (item.Framework == SpkTheme.Tailwind)
+    {
+        <h2>Tailwind utilities, collected into classes.</h2>
+        <p class="spk-muted">The theme is one CSS file. It sets the colors, fonts and spacing as variables, then uses <code>@@apply</code> to give each <code>spk-</code> class its Tailwind utilities.</p>
+    }
+    else
+    {
+        <h2>Bootstrap rules, copied to new names.</h2>
+        <p class="spk-muted">A build step in the WebSpark.Bootswatch package reads the finished Bootstrap theme. It copies the rules for each Bootstrap class, such as <code>.btn</code>, to the matching <code>spk-</code> class and leaves out the rest.</p>
+    }
+</section>

@@ -10,6 +10,12 @@ async function addEmployee(page: Page, name: string) {
   return (await response.json() as { id: number }).id;
 }
 
+/** Adds an empty department through the API and returns the id. */
+async function addDepartment(page: Page, name: string) {
+  const response = await page.request.post('/api/department', { data: { name, description: name } });
+  return (await response.json() as { id: number }).id;
+}
+
 /** The page's HTML without the parts that may differ: picker state and anti-forgery tokens. */
 const markup = (page: Page) => page.evaluate(() => {
   const copy = document.body.cloneNode(true) as HTMLElement;
@@ -21,12 +27,27 @@ const markup = (page: Page) => page.evaluate(() => {
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
+  test('themes follow the system setting', async ({ page }) => {
+    for (const theme of themes) {
+      const colors: string[] = [];
+      for (const colorScheme of ['light', 'dark'] as const) {
+        await page.emulateMedia({ colorScheme });
+        await page.goto(`/Garden?theme=${theme}`);
+        colors.push(await page.locator('body').evaluate(body => getComputedStyle(body).backgroundColor));
+      }
+      const [light, dark] = colors.map(color => Number(/\d+/.exec(color)![0]));
+      expect(light, theme).toBeGreaterThan(200);
+      expect(dark, theme).toBeLessThan(60);
+    }
+  });
+
   test('an employee can be created, changed and deleted, and the theme can be picked', async ({ page }) => {
     const name = `Garden ${Date.now()}`;
     await page.goto('/Garden');
     await page.getByLabel('Theme', { exact: true }).selectOption('sketchy');
     await button(page, 'Apply').click();
     await expect(page.locator('#spk-theme')).toHaveAttribute('data-theme', 'sketchy');
+    await page.getByRole('link', { name: 'Employees', exact: true }).click();
     await page.getByRole('link', { name: '+ Add employee', exact: true }).click();
     await expect(page.locator('#spk-theme')).toHaveAttribute('data-theme', 'sketchy');
     await button(page, 'Save employee').click();
@@ -81,38 +102,71 @@ test('picking a theme keeps typed text and carries over to React', async ({ page
   await expect(button(page, 'Light mode')).toBeVisible();
 });
 
-test('every theme gets the same accessible HTML, in contract classes, on small screens too', async ({ page }) => {
-  test.setTimeout(90_000);
-  const contract = await (await page.request.get('/_content/WebSpark.Bootswatch/themes/spk-contract.json')).json() as { classes: Record<string, string[]> };
-  const allowed = new Set(Object.values(contract.classes).flat());
-  const id = await addEmployee(page, 'Aa Garden Markup');
-  // The list changes while other tests run, so its rows are compared by the class check only.
-  const pages = ['', '/Create', `/Edit/${id}`, `/Details/${id}`, `/Delete/${id}`, '/Details/999999'];
-  const first: string[] = [];
-  for (const theme of themes) {
-    for (const [index, path] of pages.entries()) {
-      const where = `${theme} ${path || 'list'}`;
-      await page.goto(`/Garden/Employees${path}?theme=${theme}`);
-      if (path === '/Create') await button(page, 'Save employee').click();
+test('a theme page switches to its theme', async ({ page }) => {
+  await page.goto('/Garden');
+  await page.getByRole('link', { name: 'Themes', exact: true }).click();
+  await page.getByRole('link', { name: 'Brite', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'View on GitHub', exact: true })).toHaveAttribute('href', /thomaspark\/bootswatch/);
+  await page.getByRole('link', { name: 'Use this theme', exact: true }).click();
+  await expect(page.locator('#spk-theme')).toHaveAttribute('data-theme', 'brite');
+  await expect(page.getByRole('heading', { name: 'Employees by department', exact: true })).toBeVisible();
+});
+
+/** Every garden screen. `live` marks those that list data which other tests change, so their markup is not compared. */
+const screens: { name: string; path: string; live?: boolean }[] = [
+  { name: 'dashboard', path: '', live: true },
+  { name: 'employees', path: '/Employees', live: true },
+  { name: 'employee-create', path: '/Employees/Create' },
+  { name: 'employee-edit', path: '/Employees/Edit/{employee}' },
+  { name: 'employee', path: '/Employees/Details/{employee}' },
+  { name: 'employee-delete', path: '/Employees/Delete/{employee}' },
+  { name: 'employee-missing', path: '/Employees/Details/999999' },
+  { name: 'departments', path: '/Departments', live: true },
+  { name: 'department', path: '/Departments/Details/{department}' },
+  { name: 'department-missing', path: '/Departments/Details/999999' },
+  { name: 'themes', path: '/Themes' },
+  { name: 'theme-bootstrap', path: '/Themes/sketchy' },
+  { name: 'theme-tailwind', path: '/Themes/make-bold-tailwind' },
+  { name: 'theme-missing', path: '/Themes/none' },
+];
+
+test.describe('every theme gets the same accessible HTML, in contract classes, on small screens too', () => {
+  test.describe.configure({ mode: 'parallel' });
+  // Names without spaces must wrap instead of making the page wider than the screen.
+  const long = 'x'.repeat(70);
+
+  for (const screen of screens) test(screen.name, async ({ page }) => {
+    test.setTimeout(60_000);
+    const contract = await (await page.request.get('/_content/WebSpark.Bootswatch/themes/spk-contract.json')).json() as { classes: Record<string, string[]> };
+    const allowed = new Set(Object.values(contract.classes).flat());
+    const employee = await addEmployee(page, `Zz${long}`);
+    // A new department shows up in every department field, so add one only where it is needed.
+    const department = screen.path.includes('{department}') ? await addDepartment(page, `Dept${long}`) : 0;
+    const path = screen.path.replace('{employee}', `${employee}`).replace('{department}', `${department}`);
+    let first: string | undefined;
+    for (const theme of themes) {
+      await page.goto(`/Garden${path}?theme=${theme}`);
+      if (screen.name === 'employee-create') await button(page, 'Save employee').click();
       await expect(page.locator('#spk-theme')).toHaveAttribute('data-theme', theme);
       const used = await page.evaluate(() => [...document.body.querySelectorAll('[class]')].flatMap(item => [...item.classList]));
-      expect([...new Set(used)].filter(name => !allowed.has(name)), where).toEqual([]);
-      if (path) {
-        first[index] ??= await markup(page);
-        expect(await markup(page), where).toBe(first[index]);
+      expect([...new Set(used)].filter(name => !allowed.has(name)), theme).toEqual([]);
+      if (!screen.live) {
+        first ??= await markup(page);
+        expect(await markup(page), theme).toBe(first);
       }
       for (const mode of ['light', 'dark']) {
         await page.evaluate(value => document.documentElement.setAttribute('data-bs-theme', value), mode);
         await page.evaluate(() => Promise.all(document.getAnimations().map(item => item.finished.catch(() => undefined))));
         const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
-        expect(result.violations.map(item => `${item.id}: ${item.nodes.map(node => node.html).join(' ')}`), `${where} ${mode}`).toEqual([]);
-        if (index < 4) await page.screenshot({ path: `test-results/shots/garden-${theme}-${index}-${mode}.png`, fullPage: true });
+        expect(result.violations.map(item => `${item.id}: ${item.nodes.map(node => node.html).join(' ')}`), `${theme} ${mode}`).toEqual([]);
+        await page.screenshot({ path: `test-results/shots/garden-${screen.name}-${theme}-${mode}.png`, fullPage: true });
       }
       await page.setViewportSize({ width: 360, height: 800 });
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), where).toBeLessThanOrEqual(0);
-      if (index < 2) await page.screenshot({ path: `test-results/shots/garden-${theme}-${index}-small.png`, fullPage: true });
+      await page.screenshot({ path: `test-results/shots/garden-${screen.name}-${theme}-small.png`, fullPage: true });
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${theme} overflow`).toBeLessThanOrEqual(0);
       await page.setViewportSize({ width: 1280, height: 720 });
     }
-  }
-  await page.request.delete(`/api/employee/${id}`);
+    await page.request.delete(`/api/employee/${employee}`);
+    if (department) await page.request.delete(`/api/department/${department}`);
+  });
 });
