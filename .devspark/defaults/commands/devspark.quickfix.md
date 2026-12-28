@@ -1,13 +1,14 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
-description: Rapid lightweight fix workflow that bypasses full spec creation while maintaining constitution compliance validation
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
+description: Optional lightweight WHAT/WHY/HOW record for a defect you have already diagnosed, with targeted constitution checks. /devspark-specify handles fixes too, without a record.
 handoffs:
   - label: View Quickfix History
     agent: devspark-quickfix
     prompt: Show me previous quickfixes with /devspark-quickfix list
-  - label: Upgrade to Full Spec
-    agent: devspark-specify
-    prompt: Create a full specification for this change
+  - label: Review a Material Concern
+    agent: devspark-critic
+    prompt: Challenge only the specific material concern discovered on this quickfix, then return to the fix
+    send: false
 scripts:
   sh: .devspark/scripts/bash/quickfix-context.sh $ARGUMENTS --json
   ps: .devspark/scripts/powershell/quickfix-context.ps1 $ARGUMENTS -Json
@@ -23,11 +24,15 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Workflow Position
 
-Alternative entry point to authoring: `[user request] → route decision → { specify → clarify → plan → tasks | quickfix } → implement`. Use **instead of** `/devspark-specify` for bug fixes, config tweaks, docs updates, hotfixes, or minor features under ~4 hours. `/devspark-specify` recommends this command automatically for `one-off-fix` classification.
+Optional entry for a defect you have already diagnosed and want recorded as WHAT/WHY/HOW: `[diagnosed defect] → quickfix → implement → verify`. `/devspark-specify` handles fixes too, without a record, and never routes to this command or asks you to choose; use quickfix when the product-owner record is useful.
 
-- **Owns**: classification, targeted constitution check, a dedicated quickfix branch (`NNN-fix-<slug>`), a temporary product-owner change record (`NNN-fix-<slug>` with WHAT/WHY/HOW), a minimal `## Context Resolution` (whatever `.knowledge/` content the fix touches — flat documents, entities, entity layers, or decisions — if any), and complete `code_ref`/`knowledge_ref` linkage on the Validation Checklist. Before checking an item complete, record every affected production-code, test, and current `.knowledge/` path there; never reference the temporary quickfix record from a durable file.
-- **Does NOT own**: multi-file architectural changes, new user-facing features, or API/schema changes (→ `/devspark-specify`); interactive ambiguity resolution (→ `/devspark-clarify`); design artifacts (→ `/devspark-plan`); story-organized task lists (→ `/devspark-tasks`); adversarial risk review (→ `/devspark-critic`, `/devspark-analyze`) — quickfix's lightweight contract deliberately skips both gates entirely rather than running a lighter version of either; escalate to `/devspark-specify` if the change turns out to need them.
-- **If scope expands during implementation**: halt and recommend `/devspark-specify {original problem}` rather than stretching the quickfix.
+Also accepts **Code First** work: `[existing diff] → quickfix review and reconciliation → existing
+implementation finalization`. A completed or partially completed change needs no prior spec,
+plan, or tasks. Both entries use the same quickfix record and existing assurance mechanisms.
+
+- **Owns**: classification, targeted constitution check, a dedicated quickfix branch (`NNN-fix-<slug>`), a temporary product-owner change record (`NNN-fix-<slug>` with WHAT/WHY/HOW), a minimal `## Context Resolution` (whatever `.knowledge/` content the fix touches — flat documents, entities, entity layers, or decisions — if any), and the Validation Checklist. Update the affected production code, tests, and current `.knowledge/` content in the same change; never reference the temporary quickfix record from a durable file.
+- **Does NOT own**: multi-file architectural changes, new user-facing features, or API/schema changes (→ `/devspark-specify`); interactive ambiguity resolution (→ `/devspark-clarify`); design artifacts (→ `/devspark-plan`); story-organized task lists (→ `/devspark-tasks`); adversarial risk review (→ `/devspark-critic`, `/devspark-analyze`) — quickfix runs neither as a default gate; when a material concern justifies one, invoke it on this quickfix (it reviews the record in `QUICKFIX-ONLY` scope) and continue the fix.
+- **If scope expands during implementation**: surface the scope decision to the developer (see Route Escalation on Discovered Scope) rather than stretching the quickfix silently. The quickfix keeps its route; it gains only the assurance the concern justifies.
 
 ## Constitution Authority
 
@@ -39,27 +44,32 @@ Load and obey the shared preamble contract core at `/.devspark/templates/command
 
 This command enables rapid fixes without full-spec overhead. Its record lives under
 `.devspark.work/quickfixes/` for as long as it takes to reach `/devspark-implement`, which updates
-code, affected tests, and current knowledge, passes required verification, and populates the
-record's `code_ref`/`knowledge_ref` linkage. The record then stays live in `.devspark.work/quickfixes/`
+code, affected tests, and current knowledge, and passes required verification. The record then stays
+live in `.devspark.work/quickfixes/`
 — `/devspark-release` is the only command that later archives it to `.archive/{YYYY-MM-DD}/quickfixes/`
-once it's Complete and linkage-verified.
+once it's Complete.
 
 **Use Cases:**
 
 - Bug fixes (runtime errors, UI glitches, data issues)
 - Small features (< 4 hours estimated work)
-- Production hotfixes requiring rapid deployment
+- Small fixes for the next standard release from `main`
 - Configuration changes
 - Documentation updates
 
 **IMPORTANT**: This command creates minimal documentation and still performs constitution-aware gate checks.
 
-Gate results from this workflow are advisory. The agent must surface blocking concerns and recommend a next action, but the user decides whether to fix first, escalate, or accept the risk.
+Lightweight route advice is advisory, not permission to waive a mandatory requirement. Surface
+blocking concerns; failed verification, constitution violations, missing required independent
+assurance, and missing authorization cannot be reported as passing or Complete. A recorded risk
+acknowledgement is not a test result or an approval from the required authority.
 
 ## Prerequisites
 
 - Project constitution at `/.knowledge/governance/constitution.md` (REQUIRED)
 - Git repository with working branch
+- Not a `release/*` or `NNN-hotfix-*` branch. Stop on those branches and use
+  `/devspark-release-hotfix`; a quickfix is never the production-hotfix workflow.
 
 ## Actions
 
@@ -76,7 +86,10 @@ Parse `$ARGUMENTS` for action type:
 Done when (for `create`): the quickfix branch `BRANCH_NAME` is checked out when approved, the
 temporary record exists at `QUICKFIX_DIR/NEXT_ID.md` with WHAT/WHY/HOW and constitution compliance,
 and the final summary routes to `/devspark-implement`. `list` is read-only. `complete` must not retain
-a completed record; route to implementation finalization and deletion.
+a completion claim here; route to implementation finalization. Release alone owns archiving.
+For Code First, reconcile the existing diff, then use the existing Quickfix Route and Finalize Every
+Route instructions in `/devspark-implement` with the explicit record path. Complete means the
+actual delta and all required evidence pass, not merely that code or a record exists.
 
 ## Outline
 
@@ -141,12 +154,54 @@ If ACTION is "complete" and QUICKFIX_ID is provided:
 2. If it does not exist, report that it was already finalized or never existed.
 3. If it exists, do not mark it as completed here. Route to `/devspark-implement`, which owns
   verification and current-knowledge consistency; `/devspark-release` owns archiving the record
-  under `.archive/` once it's Complete and linkage-verified.
+  under `.archive/` once it's Complete.
 4. Stop execution.
 
 #### Action: `create` (Default)
 
-Continue to step 3 for creating new quickfix record.
+Continue to step 3. When code already exists, apply the Code First entry below before assessing
+scope or creating the same quickfix record.
+
+### Code First Entry: Inspect and Reconcile an Existing Diff
+
+1. **Establish the actual change boundary.** Inspect `git status --short`,
+   `git diff --no-ext-diff`, and `git diff --cached --no-ext-diff`; read relevant changed code,
+   callers, and tests, including relevant untracked files. For committed work, establish the
+   intended base and inspect `git diff --no-ext-diff <base>...HEAD`. Ask only when the base or
+   ownership is ambiguous; do not silently treat all dirty files as this change or alter unrelated
+   work. Do not create or switch a branch merely to inspect the diff.
+2. **Establish intent from evidence.** Use the conversation, diff, surrounding code, existing
+   tests, and current Knowledge. Distinguish observed behavior from inferred intent and unknown
+   root cause. Ask the developer only when an important intent, required guarantee, or authorization
+   cannot be established. Do not invent a requirement to justify the code.
+3. **Review scope and correctness before completion.** Apply steps 3-5 and the existing Route
+   Escalation guidance to the actual delta, not just description keywords. Check boundary cases,
+   caller compatibility, regressions, and relevant existing tests. Material risk requires the
+   applicable independent assurance, organizational requirements, and authorization even if code
+   is already written. Use existing review/verification mechanisms; halt completion or escalate
+   when required assurance is missing. If the developer splits separate work out, document remaining
+   work and current decisions prospectively, never fabricate an earlier specification or approval.
+4. **Close validation gaps.** Run the smallest relevant existing tests, add or update appropriate
+   regression/edge-case coverage, and rerun after corrections. Use the existing verification
+   contract and `/devspark-verify` when applicable. Record exact commands, observed results,
+   failures, and limitations in the record's Implementation Notes; not-run and blocked checks
+   remain unproven. A failing required check prevents a passing result and finalization.
+5. **Reconcile lasting Knowledge only when needed.** Inspect applicable `.knowledge/` owners and
+   determine whether the diff changes a durable claim, contract, or operational guidance. Update
+   the owning document when necessary; create Knowledge only for lasting engineering value, never
+   to satisfy a documentation checkbox. If no update is needed, explain why in Context Resolution.
+6. **Preserve chronology in the existing record.** Create or update the quickfix record now,
+   stating that implementation preceded this review, what was already done, and what remains.
+   Describe HOW as the observed implementation plus any prospective corrections. Use actual
+   timestamps, test results, and approvals; never backdate a planning decision or human approval.
+   Name the inspected paths in the record, and check items only after evidence
+   supports them. Reuse a matching existing record rather than generating another for the same work.
+7. **Finalize through the existing route.** Apply steps 7-9 with branch confirmation and staging
+   safety below, then load `/devspark-implement`'s Quickfix Route and Finalize Every Route using
+   this record's explicit path, including when staying on the current branch. Validate already-done
+   items instead of reimplementing them; finish authorized remaining work. Produce the step-10
+   summary from actual evidence, distinguishing Quickfix's own review from any independent review
+   performed or still required. Do not request fictional `spec.md`, `plan.md`, or `tasks.md`.
 
 ### 3. Validate Scope
 
@@ -167,10 +222,8 @@ If the description suggests work beyond the classification limits, warn:
 ```markdown
 Scope Warning: This appears to be a larger change than a typical {CLASSIFICATION}.
 
-Consider upgrading to a full specification:
-
-- Run `/devspark-specify {description}` for proper planning
-- Or continue with quickfix if you're confident it's small
+- If it is one small change, continue with this quickfix
+- If it is new or broader work, start it with `/devspark-specify {description}` instead
 ```
 
 ### 4. Load Constitution (Targeted)
@@ -191,17 +244,20 @@ Build a targeted validation checklist from these principles only.
 
 For each relevant principle:
 
-- **PASS**: Proposed solution complies or principle not applicable
+- **PASS**: Proposed solution (or inspected existing change) complies or principle not applicable
 - **CONDITIONAL**: Needs specific action to comply (document the action)
 - **FAIL**: Cannot proceed without violating principle
 
 **Compliance Decision:**
 
-- If any FAIL: Surface the blocking concern, explain why it matters, recommend `/devspark-specify` or escalation, and ask whether to continue anyway, switch workflows, or stop. **Never auto-bypassed** — a FAIL here is a constitution violation by definition, so this always waits for a human regardless of `--auto`.
+- If any FAIL: Surface the blocking concern, explain why it matters, and ask whether to correct,
+  switch workflows, or stop. **Never auto-bypassed**, even under `--auto`; continuing investigation
+  does not authorize a violation, a passing result, or completion.
 - If CONDITIONAL: Document required actions in the quickfix record. Under `--auto` (or a standing autonomy instruction), this is auto-documented and the run proceeds without asking — CONDITIONAL is not a blocker, it's a recorded follow-up.
 - If all PASS: Proceed with quickfix creation.
 
-If the user chooses to continue despite FAIL or CONDITIONAL findings, record that explicit override in the quickfix record under `## Gate Acknowledgements`.
+Record explicit decisions about FAIL or CONDITIONAL findings under `## Gate Acknowledgements`.
+An acknowledgement does not satisfy an unmet mandatory requirement.
 
 ### 6. Extract Quickfix Details (Product Owner TLDR — WHAT / WHY / HOW)
 
@@ -211,6 +267,9 @@ Use the **entire conversation thread** as input — not just the `$ARGUMENTS` st
 - **WHY (the root cause)**: Why is this happening in the code — the underlying technical cause identified during troubleshooting (1-2 sentences). If the trigger was an automated finding (lint rule, test failure, code-smell metric), state the behavioral intent it is a proxy for, not just the raw message — see command-preamble-contract.md §9 (Genuine Fix Discipline).
 - **HOW (the fix)**: How are we going to fix it — the concrete change plan agreed on in the thread (1-2 sentences). The plan must address the root cause above, not merely satisfy the check mechanically.
 - **Affected Components**: Files/modules likely impacted (infer from the conversation and code already inspected).
+
+For Code First, use the inspected delta: HOW describes what was implemented and any remaining
+correction, not a fictional earlier plan. Record uncertain root cause as unknown rather than fact.
 
 Keep each entry plain-language and reviewable by a non-engineer product owner. If any of WHAT/WHY/HOW cannot be determined from the thread, state the open question explicitly rather than inventing an answer.
 
@@ -223,6 +282,7 @@ If `HAS_GIT` is false, skip branching entirely, note it in the summary, and writ
 Otherwise:
 
 1. If the working tree is already on a `NNN-fix-*` (or legacy `QF-*`) branch from a prior run, **stay on it** (no new branch, no switch) and continue.
+   Reuse its matching quickfix record and ID if present instead of the newly allocated NEXT_ID.
 2. If the working tree has **uncommitted changes**, warn the developer first — switching would carry those changes onto the new branch. Let them commit, stash, or decide before proceeding.
 3. Show exactly what will happen and ask: **"Create and switch to branch `{BRANCH_NAME}` from `{CURRENT_BRANCH}`? (yes / stay on current branch)"**
    - **Wait for an explicit yes.** This confirmation is **required even under `--auto`** — creating/switching a branch is a working-context change that must be a human decision.
@@ -236,6 +296,10 @@ Do **not** create the branch before the constitution compliance check (§5) reso
 Ensure directory exists: Create `/.devspark.work/quickfixes/` if missing.
 
 Create record at `QUICKFIX_DIR/NEXT_ID.md`:
+
+For Code First, fill Implementation Notes with the actual chronology and observed review/test
+evidence rather than leaving it blank. Adapt the HOW and checklist wording to already-done work;
+leave unresolved items unchecked and Completion blank until existing finalization succeeds.
 
 ```markdown
 ---
@@ -283,10 +347,10 @@ required_gates: { Leave blank for low risk; otherwise checklist }
 
 ## Validation Checklist
 
-- [ ] Change addresses stated problem (code_ref: pending | knowledge_ref: pending)
+- [ ] Change addresses stated problem
 - [ ] No unintended side effects identified
-- [ ] Relevant tests updated/added (if applicable) (code_ref: pending | knowledge_ref: n/a)
-- [ ] Documentation updated (if applicable) (code_ref: n/a | knowledge_ref: pending)
+- [ ] Relevant tests updated/added (if applicable)
+- [ ] Documentation updated (if applicable)
 
 ## Gate Acknowledgements
 
@@ -311,6 +375,10 @@ Generated by /devspark-quickfix v1.0.
 
 If `HAS_GIT` is true, stage and commit the new record on the quickfix branch so the fix starts from a clean, traceable checkpoint. Compose the commit message from the WHAT/WHY/HOW summary captured in §6 (not a generic message):
 
+For Code First this is a reconciliation checkpoint, not a pre-implementation checkpoint. Before
+committing, inspect the index. If unrelated changes are already staged, leave the index untouched
+and report the record as uncommitted; do not commit, unstage, or overwrite the developer's work.
+
 1. Stage only the record: `git add {QUICKFIX_DIR}/{NEXT_ID}.md`.
 2. Commit with a message of the form:
 
@@ -328,6 +396,11 @@ Do not stage unrelated working-tree changes — commit the record only. The actu
 ### 10. Output Summary
 
 Display to user:
+
+For Code First, adapt the summary and next steps to what actually happened: report inspected
+scope, remaining work, Knowledge update or justified no-update, executed verification and review,
+and unresolved failures/assurance. Never print the sample PASS or a completed claim by default.
+For traditional entry, creation is not verification: keep the implementation handoff below.
 
 ````markdown
 Quickfix Record Created: {NEXT_ID}
@@ -369,7 +442,7 @@ summary: "Targeted constitution check complete"
 
 If scope expands beyond {MAX_EFFORT}:
 
-- Upgrade to full spec: `/devspark-specify {problem statement}`
+- Follow Route Escalation on Discovered Scope: add only the assurance a material concern justifies on this quickfix, and let the developer decide whether separate work starts with `/devspark-specify`
 ````
 
 ## Guidelines
@@ -383,17 +456,14 @@ If during implementation the user mentions scope expansion:
 - "Need to refactor..."
 - Multiple files/modules affected
 
-Recommend upgrading:
+Surface it without converting the route:
 
 ```markdown
 Scope Expansion Detected
 
 Your quickfix may be growing beyond the {CLASSIFICATION} classification.
-Consider upgrading to a full specification for better tracking:
-
-/devspark-specify {original problem statement}
-
-This ensures proper planning and documentation for larger changes.
+  - Same fix, larger than expected: continue here and keep the record accurate
+  - A separate change: finish or set aside this fix, then start that work with /devspark-specify
 ```
 
 ### Route Escalation on Discovered Scope
@@ -412,7 +482,7 @@ The signals above are about effort and what the developer *says*. These are abou
 
 One signal is enough, but only when it is **material** — a genuinely new contract, not a renamed helper. Do not convert routinely; most quickfixes exhibit none of these and finish as quickfixes.
 
-When one fires, state the evidence and hand the decision over:
+A signal never converts the route. It asks for the one activity that resolves its concern, added to this quickfix: `/devspark-critic` to challenge the concern against the real system, `/devspark-analyze` to check the record's internal soundness, or a decision from whoever holds the authority. Then the fix continues. When one fires, state the evidence and hand the decision over:
 
 ```markdown
 Route Escalation Check
@@ -420,24 +490,29 @@ Route Escalation Check
 This change has outgrown the assumptions of the quickfix route.
 Signal: {which signal, and the specific evidence for it}
 
-Continue as quickfix, or promote to a full spec?
-  - Continue: /devspark-quickfix complete {ID} when done
-  - Promote:  /devspark-specify {original problem statement}
+Add the needed assurance and continue, or split out separate work?
+  - Continue: {the one activity this concern needs, e.g. /devspark-critic}, then /devspark-quickfix complete {ID} when done
+  - Split:    keep this fix to its original problem; start the separate change with /devspark-specify
 ```
 
 The developer owns that decision. Record the outcome in the record's Implementation Notes so a later reader can see the route was examined and chosen, not merely inherited.
 
-### Quickfix vs Full Spec Decision Guide
+For either entry, choosing to continue does not waive material-risk assurance or authorization.
+Record missing obligations as unresolved and do not finalize until applicable requirements pass.
 
-| Scenario                             | Recommendation    |
-| ------------------------------------ | ----------------- |
-| Single file change, < 50 lines       | Quickfix          |
-| Bug with clear root cause            | Quickfix          |
-| Production issue needing rapid fix   | Quickfix (hotfix) |
-| Multiple files, architectural impact | Full Spec         |
-| New user-facing feature              | Full Spec         |
-| Database schema changes              | Full Spec         |
-| API contract changes                 | Full Spec         |
+### Quickfix vs New Work Decision Guide
+
+Choose at the start. Once a quickfix is under way, discovered scope follows Route Escalation above instead.
+
+| Scenario                             | Recommendation                     |
+| ------------------------------------ | ---------------------------------- |
+| Single file change, < 50 lines       | Quickfix                           |
+| Bug with clear root cause            | Quickfix                           |
+| Production issue needing rapid fix   | Quickfix (hotfix)                  |
+| Multiple files, architectural impact | New work with `/devspark-specify` |
+| New user-facing feature              | New work with `/devspark-specify` |
+| Database schema changes              | New work with `/devspark-specify` |
+| API contract changes                 | New work with `/devspark-specify` |
 
 ### Error Handling
 
@@ -452,7 +527,7 @@ The project constitution defines validation criteria. Create one first:
 2. Define your project's core principles
 3. Then retry: /devspark-quickfix {description}
 
-Learn more: https://dev.azure.com/bswdev/HealthSource/_git/bsw.devspark
+Learn more: https://github.com/MakeBoldSolutions/devspark
 ```
 
 **High Risk Classification:**

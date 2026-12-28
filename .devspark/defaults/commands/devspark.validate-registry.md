@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 description: Validate the multi-app registry schema, references, cycles, path existence, and app-local manifest consistency.
 ---
 
@@ -13,7 +13,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Outline
 
-Run comprehensive validation on the BSW.DevSpark multi-app registry. This is a **read-only** command — no files are modified.
+Run comprehensive validation on the DevSpark multi-app registry. This is a **read-only** command — no files are modified.
 
 1. **Load the registry** from `.devspark.work/devspark.registry.json`:
    - If the file does not exist, report: "No multi-app registry found."
@@ -54,7 +54,7 @@ Run comprehensive validation on the BSW.DevSpark multi-app registry. This is a *
 ## Output Format
 
 ```text
-BSW.DevSpark Registry Validation
+DevSpark Registry Validation
 =============================
 Registry: .devspark.work/devspark.registry.json
 Apps: N | Profiles: N

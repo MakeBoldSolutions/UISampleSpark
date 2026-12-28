@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 description: Analyze full repository commit history and produce a compelling narrative for both business and technical audiences
 handoffs:
   - label: View Past Stories
@@ -55,20 +55,24 @@ Load and obey the shared preamble contract core at `/.devspark/templates/command
 
 Run `{SCRIPT}` to produce `history.json` and parse the JSON output for these top-level sections:
 
-- `audit_parameters` — time window, scope, anonymization settings
+- `audit_parameters` — time window, scope, comparison baseline
 - `repo` — repository name, remote URL, default branch
-- `summary` — total commits, contributors, first/latest commit dates
-- `timeline` — commits grouped by month
-- `contributors` — per-contributor commit counts and roles
+- `summary` — total commits (all history and in the window), contributors in the window, tags, history span in days
+- `timeline` — first and latest commit, commits by year and month
+- `contributors` — commit counts per anonymized role, and per role by month
 - `contributor_census` — anonymized role distribution (Lead Architect, Developer A/B/C, etc.)
-- `volume_metrics` — lines added/removed, files changed, churn ratio
-- `commit_message_metrics` — conventional commit adoption, avg length, prefix distribution
-- `test_metrics` — test file counts, test-to-source ratio
-- `governance_maturity` — merge commit %, PR-based workflow signals, tag discipline
-- `milestones` — tags with dates and messages
-- `change_patterns` — most-modified files, hotspot directories
-- `technical_signals` — language breakdown, config file presence, CI indicators
-- `recent` — last 20 commits for recency context
+- `volume_metrics` — monthly commits, merged PR count, most-touched file types, and the largest merges with lines added and removed
+- `commit_message_metrics` — counts of conventional, informal and spec-referencing subjects
+- `test_metrics` — tracked test files and test-related commits
+- `governance_maturity` — constitution path, version and amendment count
+- `milestones` — tags with dates, and README history
+- `change_patterns` — most-modified files and estimated commit types
+- `technical_signals` — languages present, config file presence, CI indicators
+- `recent` — last 40 commits for recency context
+
+Except for the totals, tags, and first and latest commit, figures cover only the audit window. When the
+story calls for a figure the output does not contain, compute it from the fields above or say it is not
+available; never estimate it.
 
 **Error Handling**:
 If the script fails:
@@ -99,7 +103,7 @@ Write 3–5 paragraphs covering:
 - **What this project is** — purpose derived from repo name, README presence, and language mix
 - **Scale and maturity** — total commits, contributor count, age of first commit, latest activity
 - **Velocity trend** — month-over-month commit patterns from `timeline`, acceleration or deceleration
-- **Governance posture** — merge commit %, conventional commit adoption, tag discipline score
+- **Governance posture** — merged PR count, conventional commit adoption, release cadence from tags
 - **Key milestones** — tagged releases with dates, framing them as delivery evidence
 
 Use plain language. Avoid jargon. Target a VP/director reading level.
@@ -111,8 +115,8 @@ For each of the following subsections, provide evidence-backed analysis:
 ##### Development Velocity
 
 - Commits per month trend (cite `timeline` data)
-- Lines added vs removed (cite `volume_metrics`)
-- Churn ratio interpretation — high churn = refactoring, low churn = greenfield
+- Largest merges and their lines added vs removed (cite `volume_metrics.largest_merges`)
+- Kinds of change (cite `change_patterns.subject_type_estimates`, and say they are estimated from subjects)
 - If `--compare-baseline` provided, show delta between baseline and current period
 
 ##### Contributor Dynamics
@@ -123,14 +127,15 @@ For each of the following subsections, provide evidence-backed analysis:
 
 ##### Quality Signals
 
-- Test-to-source file ratio (cite `test_metrics`)
-- Conventional commit adoption rate (cite `commit_message_metrics.conventional_percentage`)
-- Commit message quality — average length, prefix diversity
+- Test files and test-related commits (cite `test_metrics`)
+- Conventional commit adoption rate: `commit_message_metrics.conventional_commit_count` divided by `summary.total_commits_in_window`
+- Commit message quality: informal and spec-referencing counts from `commit_message_metrics`
 
 ##### Governance & Process Maturity
 
-- Merge commit percentage as PR workflow proxy (cite `governance_maturity`)
-- Tag discipline — regular releases vs sporadic
+- Merged PR count as a PR workflow signal (cite `volume_metrics.merged_pr_count`)
+- Constitution version and amendments (cite `governance_maturity`)
+- Tag discipline — regular releases vs sporadic (cite `milestones.tags`)
 - Branch strategy signals from merge patterns
 
 ##### Architecture & Technology
@@ -222,8 +227,8 @@ Minimum required questions (add more if the data supports them):
 | 2 | **What tech stack does it use?** — Languages, frameworks, key dependencies from `technical_signals` |
 | 3 | **Where do I start?** — Entry-point files from `change_patterns` most-modified list + README install steps |
 | 4 | **How do I run it locally?** — Build/run commands from README, CI config, and config files present |
-| 5 | **How do I run the tests?** — Test framework detected from `test_metrics`, test file locations |
-| 6 | **What is the branching/PR workflow?** — Derived from `governance_maturity` merge % and branch signals |
+| 5 | **How do I run the tests?** — Test framework from README, CI and config files; test file count from `test_metrics` |
+| 6 | **What is the branching/PR workflow?** — Derived from `volume_metrics.merged_pr_count`, merge subjects and contributor docs |
 | 7 | **Who do I ask when I'm stuck?** — Top contributor role from `contributor_census` (anonymized) |
 | 8 | **What areas of the code change most often?** — Top 3 hotspot files/dirs from `change_patterns` |
 | 9 | **Are there coding standards I must follow?** — Conventional commit adoption, linting/format config presence |
@@ -267,7 +272,7 @@ Format each answer as a short paragraph (2–5 sentences) immediately under its 
 
 ---
 
-Generated by /devspark-repo-story | BSW.DevSpark v1.6.0 — Adaptive System Life Cycle Development
+Generated by /devspark-repo-story | DevSpark — Adaptive System Life Cycle Development
 
 ### 5. Link Story in README
 

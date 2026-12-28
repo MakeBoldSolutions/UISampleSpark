@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
-# Platform detection and adapter for BSW.DevSpark scripts
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
+# Platform detection and adapter for DevSpark scripts
 # Detects GitHub, Azure DevOps, or GitLab and exports platform-specific values.
 #
 # Usage: source "$(dirname "${BASH_SOURCE[0]}")/platform.sh"

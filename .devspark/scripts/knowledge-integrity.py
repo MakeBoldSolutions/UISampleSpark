@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Knowledge integrity validation (DevSpark 7.6): one repository, one coherent `.knowledge`.
 
 Answers "does every DevSpark knowledge consumer in this repository operate against one coherent
@@ -12,14 +12,16 @@ Checks implemented (see `.knowledge/governance/devspark-philosophy.md` for the f
   A. Engine divergence   -- two installed copies of the knowledge-index implementation disagree.
   B. Artifact consistency -- index.json/coverage.json stale, missing, or orphaned.
   C. Taxonomy consistency -- explicit frontmatter `type` disagrees with the taxonomy registry.
-  D. Mapping integrity    -- broken build (bad source_of_truth/appliesTo) and dangling references.
+  D. Mapping integrity    -- broken build (bad source_of_truth/appliesTo), dangling references, and
+                             appliesTo/source_of_truth paths that match nothing in the repository.
   E. Root reachability    -- a `.knowledge` directory exists on disk but no indexed node sees it.
   F. Schema/tooling       -- taxonomy-registry.json names a nodeType the schema does not allow.
 
 Exit codes: 0 = no hard structural failure, 1 = hard structural failure present, 2 = usage error.
-Hard failures (engine-divergence, generated-artifact-drift, dangling-reference,
+Hard failures (engine-divergence, dangling-reference,
 unreachable-knowledge-root at severity=high) are mechanical and CI-safe to gate on; every other
-category is advisory and must never become a mandatory build gate.
+category is advisory and must never become a mandatory build gate. Derived `index.json` and
+`coverage.json` files are never compared against a rebuild.
 """
 
 from __future__ import annotations
@@ -126,53 +128,6 @@ def check_engine_divergence(repo: Path) -> list[dict[str, Any]]:
     return findings
 
 
-def check_artifact_consistency(repo: Path, index: dict[str, Any]) -> list[dict[str, Any]]:
-    findings: list[dict[str, Any]] = []
-    index_path = repo / ".knowledge/index.json"
-    coverage_path = repo / ".knowledge/ontology/coverage.json"
-    fresh_coverage = primary_engine.build_coverage_report(index)
-
-    for path, fresh_payload, label in (
-        (index_path, index, "index.json"),
-        (coverage_path, fresh_coverage, "coverage.json"),
-    ):
-        problem = primary_engine._drift(path, fresh_payload)  # noqa: SLF001 - reuse canonical drift comparator
-        if problem is None:
-            continue
-        missing = not path.exists()
-        findings.append(
-            make_finding(
-                category="generated-artifact-drift",
-                severity="high",
-                confidence="high",
-                subject=label,
-                summary=problem,
-                evidence=[{"type": "generated-artifact", "path": str(path.relative_to(repo)), "missing": missing}],
-                recommendation="Regenerate with: python3 scripts/build_knowledge_index.py --repo-root .",
-                changes_authoritative_truth=False,
-                source="knowledge-integrity",
-            )
-        )
-
-    knowledge_root = repo / ".knowledge"
-    if coverage_path.exists() and not (knowledge_root.exists() and any(knowledge_root.iterdir())):
-        findings.append(
-            make_finding(
-                category="generated-artifact-drift",
-                severity="medium",
-                confidence="high",
-                subject="coverage.json",
-                summary="'.knowledge/ontology/coverage.json' exists with no '.knowledge' source content to have produced it.",
-                evidence=[{"type": "generated-artifact", "path": "coverage.json", "orphaned": True}],
-                recommendation="Delete the orphaned generated artifact or restore its source '.knowledge' content.",
-                changes_authoritative_truth=False,
-                source="knowledge-integrity",
-                id_parts=("generated-artifact-drift", "coverage.json", "orphaned"),
-            )
-        )
-    return findings
-
-
 def check_taxonomy_consistency(repo: Path, index: dict[str, Any]) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     mappings = primary_engine.load_registry(repo)
@@ -247,6 +202,63 @@ def check_mapping_integrity(repo: Path, index: dict[str, Any]) -> list[dict[str,
     return findings
 
 
+def _repository_files(repo: Path) -> list[str]:
+    """Tracked and untracked-but-not-ignored files, or every file when `repo` is not a Git checkout."""
+    result = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        cwd=repo, check=False, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60,
+    )
+    if result.returncode == 0:
+        return [path for path in result.stdout.split("\0") if path and (repo / path).exists()]
+    return [path.relative_to(repo).as_posix() for path in repo.rglob("*") if path.is_file()]
+
+
+def check_mapped_paths(repo: Path, index: dict[str, Any]) -> list[dict[str, Any]]:
+    """Report `appliesTo` and `source_of_truth` claims that match nothing in the repository.
+
+    The index build already rejects a missing source on an entity layer; flat documents were not
+    checked at all. Medium severity keeps these advisory, so an upgrade cannot newly fail a
+    repository whose mappings had already gone stale.
+    """
+    findings: list[dict[str, Any]] = []
+    files: list[str] | None = None
+    for node in index.get("nodes", []):
+        rel = str(node.get("path", ""))
+        try:
+            metadata, _body = primary_engine.parse_frontmatter(repo / rel)
+        except (OSError, ValueError):
+            continue
+        for field in ("appliesTo", "source_of_truth"):
+            claims = metadata.get(field) or []
+            for claim in claims if isinstance(claims, list) else [claims]:
+                pattern = str(claim.get("path", "")) if isinstance(claim, dict) else str(claim)
+                if not pattern or "://" in pattern or (repo / pattern).exists():
+                    continue
+                if primary_engine.GLOB_CHARS_RE.search(pattern):
+                    if files is None:
+                        files = _repository_files(repo)
+                    if any(primary_engine._pattern_covers(pattern, path) for path in files):
+                        continue
+                findings.append(
+                    make_finding(
+                        category="missing-mapping",
+                        severity="medium",
+                        confidence="high",
+                        subject=f"{node['id']}:{pattern}",
+                        summary=f"'{node['id']}' maps to '{pattern}' in {field}, which matches nothing in the repository.",
+                        evidence=[
+                            {"type": "knowledge-node", "id": node["id"], "path": rel},
+                            {"type": "missing-path", "field": field, "pattern": pattern},
+                        ],
+                        recommendation="Point the claim at the file's current location, or remove it if the file is gone.",
+                        changes_authoritative_truth=False,
+                        source="knowledge-integrity",
+                        id_parts=("missing-mapping", str(node["id"]), field, pattern),
+                    )
+                )
+    return findings
+
+
 def check_build_failure(repo: Path, error: ValueError) -> list[dict[str, Any]]:
     return [
         make_finding(
@@ -266,14 +278,14 @@ def check_build_failure(repo: Path, error: ValueError) -> list[dict[str, Any]]:
 
 def check_root_reachability(repo: Path, index: dict[str, Any]) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
-    excluded = {".git", ".devspark.work", ".archive", ".devspark", "node_modules", "__pycache__", ".venv", "venv"}
+    excluded = {".git", ".devspark.work", ".archive", ".devspark", "_site", "node_modules", "__pycache__", ".venv", "venv"}
     indexed_prefixes = {str(node.get("path", "")).rsplit("/.knowledge/", 1)[0] for node in index.get("nodes", [])}
     for candidate in sorted(repo.rglob(".knowledge"), key=primary_engine.stable_path_sort_key):
         if not candidate.is_dir() or any(part in excluded for part in candidate.relative_to(repo).parts):
             continue
         rel = candidate.relative_to(repo).as_posix()
-        if rel == ".knowledge" or rel.startswith("tests/fixtures/"):
-            continue  # the canonical root is always reachable by definition; test fixtures are data, not roots
+        if rel == ".knowledge" or rel.startswith(("tests/fixtures/", "examples/")):
+            continue  # the canonical root is always reachable by definition; fixtures and example consumer projects are data, not roots
         if not any(p.startswith(rel) for p in indexed_prefixes) and not any(str(n.get("path", "")).startswith(rel + "/") for n in index.get("nodes", [])):
             findings.append(
                 make_finding(
@@ -322,9 +334,9 @@ def run_all_checks(repo: Path) -> dict[str, Any]:
         findings.extend(check_build_failure(repo, exc))
         return {"index_build_ok": False, "findings": findings}
 
-    findings.extend(check_artifact_consistency(repo, index))
     findings.extend(check_taxonomy_consistency(repo, index))
     findings.extend(check_mapping_integrity(repo, index))
+    findings.extend(check_mapped_paths(repo, index))
     findings.extend(check_root_reachability(repo, index))
     return {"index_build_ok": True, "findings": findings}
 

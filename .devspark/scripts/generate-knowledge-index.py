@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Deprecated alias — logic moved to build_knowledge_index.py (entity-ontology superset).
 
 Kept so any pinned/older caller invoking generate-knowledge-index.py directly keeps working.

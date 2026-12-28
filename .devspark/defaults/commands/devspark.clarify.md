@@ -1,10 +1,13 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
-description: Identify underspecified areas in the current feature spec by asking up to 5 highly targeted clarification questions and encoding answers back into the spec.
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
+description: For an existing specification, ask up to 5 targeted clarification questions and encode the answers into the spec. On a work branch, asks in conversation and writes no spec.
 handoffs:
-  - label: Build Technical Plan
+  - label: Return to Implementation
+    agent: devspark-implement
+    prompt: Continue implementation with the clarified decisions
+  - label: Build Technical Plan (existing specification)
     agent: devspark-plan
-    prompt: Create a plan for the spec. I am building with...
+    prompt: Create a plan for the existing spec. I am building with...
 scripts:
   sh: .devspark/scripts/bash/check-prerequisites.sh --json --paths-only
   ps: .devspark/scripts/powershell/check-prerequisites.ps1 -Json -PathsOnly
@@ -20,7 +23,9 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Workflow Position
 
-**Step 2 of 4** in the authoring chain (`specify → clarify → plan → tasks`).
+**Step 2 of 4** in the v9.3 authoring chain (`specify → clarify → plan → tasks`) for an existing specification.
+
+**Work branch.** A `NNN-work-*` branch has no specification, and the script's `FEATURE_SPEC` resolves to its optional `work.md` resume note, which is not a spec. Do not run the Outline there: do not create `spec.md`, do not write `## Clarifications` into `work.md`, and do not send the developer to `/devspark-specify`. Ask up to 5 questions whose answers materially change the work, in conversation. Record an accepted answer under `work.md` `## Material Decisions` only when it must survive the session, then return to `/devspark-implement`.
 
 - **Owns**: targeted ambiguity reduction in an existing spec via up to 5 interactive questions, each integrated into the appropriate spec section.
 - **Does NOT own**: drafting/replacing the spec (→ `/devspark-specify`); deciding stack/architecture/data-store choices (→ `/devspark-plan` — only ask here if the *absence* of the choice blocks functional clarity); generating tasks (→ `/devspark-tasks`); adversarial review (→ `/devspark-critic`, `/devspark-analyze`).
@@ -32,7 +37,7 @@ Done when: the questioning loop has ended (5 questions asked, full coverage reac
 
 ## Constitution Authority
 
-If `/.knowledge/governance/constitution.md` exists, load it. The constitution is a **non-negotiable ambiguity-detection lens**: any mandated principle (privacy, accessibility, observability, testing, etc.) that the spec omits or leaves vague is a high-priority candidate question. Constitution conflicts cannot be resolved by answer choice — they must trigger a follow-up note in the spec recommending either spec amendment or an explicit constitution update.
+If `/.knowledge/governance/constitution.md` exists, load it. The constitution is a **non-negotiable ambiguity-detection lens**: any mandated principle (privacy, accessibility, observability, testing, etc.) that the spec omits or leaves vague is a high-priority candidate question. When an accepted answer materially changes a requirement, compare only that changed requirement with the complete applicable MUST/SHOULD text, including embedded scope and exceptions. Cite both sides of any conflict; do not record the answer as resolved or report the spec ready while it remains. A conflict requires the owner's requirement revision or an explicit constitution update, never an implied waiver.
 
 ## Spec Knowledge Consumption
 
@@ -201,6 +206,7 @@ Execution steps:
      - Edge case / negative flow → Add a new bullet under Edge Cases / Error Handling (or create such subsection if template provides placeholder for it).
      - Terminology conflict → Normalize term across spec; retain original only if necessary by adding `(formerly referred to as "X")` once.
    - If the clarification invalidates an earlier ambiguous statement, replace that statement instead of duplicating; leave no obsolete contradictory text.
+   - Before closing the clarification, recheck each requirement changed by an accepted answer against the applicable constitutional text and its exceptions. Do not repeat the check for unchanged requirements.
    - Apply every accepted answer to each element it affects, not only the one it was asked about: also update Success Criteria, Assumptions and boundaries (Out of Scope, the Minimum Sufficient Change block) when the answer changes them. Replace the contradictory text instead of appending the answer beside it, and keep each success criterion measurable and technology-agnostic, or flag it for the developer when it cannot be.
    - When the answer confirms an identity, addressability, fidelity, cardinality or relationship rule, record it as a statement labelled `Domain invariant:` or `Architectural constraint:` in Requirements or Key Entities; record an accepted limitation or acceptable manual operation in Requirements, Assumptions or the Minimum Sufficient Change block.
    - Save the spec file AFTER each integration to minimize risk of context loss (atomic overwrite).

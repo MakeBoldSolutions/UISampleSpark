@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
+#requires -Version 7.0
 # Build commit-history audit context for /devspark.commit-audit
 # Usage:
 #   .\commit-audit.ps1 [-Json] [-Scope full] [-Since YYYY-MM-DD] [-Until YYYY-MM-DD] [-Branch NAME]
@@ -47,6 +48,9 @@ GNU-style flags forwarded from the command prompt (--scope=..., --since=...,
 }
 
 $ErrorActionPreference = 'Stop'
+
+# Git writes UTF-8; without this, Windows decodes it with the console code page.
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 
 # Multi-app support
 if (-not (Get-Command Detect-DevSparkMode -ErrorAction SilentlyContinue)) {
@@ -127,7 +131,8 @@ function Get-RoleLabel([int]$Index) {
     $n = $Index + 1
     while ($n -gt 0) {
         $rem = ($n - 1) % 26
-        $n = [math]::Floor(($n - 1) / 26)
+        # Floor returns a Decimal or Double, which cannot be cast to [char] on the next pass.
+        $n = [int][math]::Floor(($n - 1) / 26)
         $label = [char]([int][char]'A' + $rem) + $label
     }
     return "Contributor $label"
@@ -144,7 +149,8 @@ $total = $commits.Count
 $contributors = @()
 foreach ($entry in $ordered) {
     $authorCommits = @($commits | Where-Object { $_.author -eq $entry.Key })
-    $dates = @($authorCommits | ForEach-Object { $_.date }) | Sort-Object
+    # Sort inside @(): a single date piped out of it becomes a string, and [0] its first character.
+    $dates = @($authorCommits | ForEach-Object { $_.date } | Sort-Object)
     $sharePct = if ($total) { [math]::Round(100.0 * $entry.Value / $total, 1) } else { 0.0 }
     $contributors += [ordered]@{
         role         = $roleByAuthor[$entry.Key]
@@ -180,7 +186,7 @@ foreach ($c in ($commits | Select-Object -First $MaxCommits)) {
     }
 }
 
-$dates = @($commits | ForEach-Object { $_.date }) | Sort-Object
+$dates = @($commits | ForEach-Object { $_.date } | Sort-Object)
 $reportPath = ".devspark.work/audit/commit-audit-$((Get-Date).ToUniversalTime().ToString('yyyy-MM-dd')).md"
 
 $result = [ordered]@{

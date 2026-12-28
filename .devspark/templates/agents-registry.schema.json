@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/agents-registry.schema.json",
-  "title": "BSW.DevSpark Agents Registry",
-  "description": "Schema for agents-registry.json — the canonical list of AI coding assistants BSW.DevSpark supports and how to install per-agent command shims for each.",
+  "$id": "https://dev.makeboldspark.com/schemas/agents-registry.schema.json",
+  "title": "DevSpark Agents Registry",
+  "description": "Schema for agents-registry.json — the canonical list of AI coding assistants DevSpark supports and how to install per-agent command shims for each.",
   "type": "object",
   "required": ["version", "agents"],
   "additionalProperties": false,

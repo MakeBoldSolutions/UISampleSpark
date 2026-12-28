@@ -1,6 +1,6 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
-description: Non-destructive cross-artifact consistency, coverage, and traceability analysis across spec.md, plan.md, and tasks.md. The closed-world half of planning assurance — proves the planning artifacts are internally sound; /devspark-critic challenges whether that sound plan is wrong about the real system.
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
+description: On demand for one specific concern — non-destructive check that recorded intent, plan decisions, contracts and tests agree (spec.md, plan.md and tasks.md for an existing specification bundle). Never a default gate; /devspark-critic challenges whether the work is wrong about the real system.
 handoffs:
   - label: Implement Project
     agent: devspark-implement
@@ -9,8 +9,8 @@ handoffs:
     agent: devspark-plan
     prompt: Revise plan to address analysis findings
 scripts:
-  sh: .devspark/scripts/bash/check-prerequisites.sh --json --require-tasks --include-tasks
-  ps: .devspark/scripts/powershell/check-prerequisites.ps1 -Json -RequireTasks -IncludeTasks
+  sh: .devspark/scripts/bash/check-prerequisites.sh --json --include-tasks
+  ps: .devspark/scripts/powershell/check-prerequisites.ps1 -Json -IncludeTasks
 ---
 
 ## User Input
@@ -31,7 +31,7 @@ Load and obey the shared assurance contract at `/.devspark/templates/assurance-c
 
 Analyze is the **closed-world** half of planning assurance. Its test is mechanical: if something can be shown wrong solely because the planning artifacts contradict themselves or fail their declared structural contract, Analyze owns it. If establishing it requires knowing how the running system actually behaves, Analyze does not.
 
-Analyze **owns** (assurance-contract.md §2): spec↔plan↔tasks consistency; requirement coverage and requirement↔task traceability; duplicate, contradictory, or unanchored requirements; terminology drift and wording precision; task dependency and ordering validity; missing task anchors; tasks citing requirement ids that do not exist; completed tasks with no supporting linkage; identifier and field names contradicting a declared contract or schema; Rationale Summary completeness and spec→plan Core-Problem drift; `context_resolved` **validity**; artifact and schema conformance; planning bookkeeping correctness.
+Analyze **owns** (assurance-contract.md §2): spec↔plan↔tasks consistency; requirement coverage and requirement↔task traceability; duplicate, contradictory, or unanchored requirements; terminology drift and wording precision; task dependency and ordering validity; missing task anchors; tasks citing requirement ids that do not exist; completed tasks with no supporting evidence of work; identifier and field names contradicting a declared contract or schema; Spec/Plan Rationale Summary completeness and spec→plan Core-Problem alignment; `context_resolved` **validity**; artifact and schema conformance; planning bookkeeping correctness. Tasks are a derivative action list and must not duplicate rationale.
 
 Analyze does **NOT** own, and MUST NOT emit findings for (assurance-contract.md §4.1):
 
@@ -49,11 +49,11 @@ Noticing one of these anyway is normal. Route it under `routed_findings:` per as
 
 ## Operating Constraints
 
-The analysis itself is non-destructive. Do **not** edit `spec.md`, `plan.md`, `tasks.md`, or source files. The only file write allowed is refreshing the persisted gate artifact at `FEATURE_DIR/gates/analyze.md` with the final report from this command.
+The analysis itself is non-destructive. Do **not** edit `spec.md`, `plan.md`, `tasks.md`, or source files. The only file write allowed is refreshing the persisted gate artifact at `FEATURE_DIR/gates/analyze.md` with the final report from this command — and on a work branch, not even that (assurance-contract.md §13).
 
 Read the YAML frontmatter in `spec.md` (or the quickfix record when `FEATURE_SPEC` resolves to `.devspark.work/quickfixes/<branch>.md`) before analyzing. Treat `classification`, `risk_level`, `required_gates`, `depends_on`, and `supersedes` as authoritative metadata.
 
-**Constitution Authority**: The project constitution (`/.knowledge/governance/constitution.md`) is **non-negotiable** within this analysis scope. Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks—not dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/devspark-analyze`.
+**Constitution Authority**: The project constitution (`/.knowledge/governance/constitution.md`) is **non-negotiable** within this analysis scope. Independently compare the authored requirements with the full applicable MUST/SHOULD text, including embedded exceptions and scope; do not rely on Specify, Clarify, or Plan having passed their checks. Constitution conflicts are automatically CRITICAL and require adjustment of the spec, plan, or tasks—not dilution, reinterpretation, or silent ignoring of the principle. If a principle itself needs to change, that must occur in a separate, explicit constitution update outside `/devspark-analyze`.
 
 ## Spec Knowledge Consumption
 
@@ -100,8 +100,11 @@ Run `{SCRIPT}` once from repo root and parse JSON for FEATURE_DIR and AVAILABLE_
 | spec only           | Spec-level: internal consistency, requirement wording, duplication, terminology drift | `SPEC-ONLY`       |
 | spec + plan         | Above + spec↔plan Core-Problem drift, Rationale Summary completeness             | `SPEC+PLAN`       |
 | spec + plan + tasks | Full analysis including requirement↔task coverage                                | `FULL`            |
+| work branch (`NNN-work-*`, whatever its directory holds) | One stated concern: do the recorded intent (`work.md`), plan decisions (`plan.md`), declared contracts and existing tests contradict one another on it? | `WORK`            |
 
-Abort only if `spec.md` is missing AND no quickfix record exists for this branch under `.devspark.work/quickfixes/` (FEATURE_SPEC resolves there automatically — see the shared preamble's script resolution). Print the degradation label in the Executive Summary so partial reviews aren't mistaken for full ones.
+Abort only if `spec.md` is missing AND no quickfix record exists for this branch under `.devspark.work/quickfixes/` AND the branch is not a `NNN-work-*` branch (FEATURE_SPEC resolves there automatically — see the shared preamble's script resolution). Print the degradation label in the Executive Summary so partial reviews aren't mistaken for full ones.
+
+**Work branch (`WORK`).** Follow assurance-contract.md §13. Ask for the concern if the developer did not state one; with no concern there is nothing to analyze. Apply the detection passes below only to that concern and to the artifacts that exist, skip the requirement inventory, coverage metrics and task mapping, and report the §13 result block instead of the full report. Write no gate artifact (skip §10) and return to `/devspark-implement`. Never run `/devspark-critic` or Planning Review as a follow-on; recommend one only when the outcome shows that concern needs it.
 For single quotes in args like "I'm Groot", use escape syntax: e.g 'I'\''m Groot' (or double-quote if possible: "I'm Groot").
 
 ### 2. Load Artifacts (Progressive Disclosure)
@@ -179,7 +182,7 @@ Focus on high-signal findings. Limit to 50 findings total; aggregate remainder i
 - Tasks with no mapped requirement/story
 - **Traceability hallucination**: a task whose `Implements: FR-###` directive references a requirement ID that does not exist in `spec.md` (CRITICAL — the task claims to satisfy an invented requirement)
 - **Missing requirement anchor**: a normative statement in `spec.md` that other artifacts must be able to cite, written without a stable `FR-###`/`SC-###` anchor — or an anchor duplicated across two different statements. An uncitable or ambiguous requirement makes every downstream traceability claim unverifiable (HIGH; CRITICAL when a task already cites the ambiguous anchor).
-- **Completion bookkeeping**: a task marked complete whose `code_ref`/`knowledge_ref` is still `pending`, empty, or an unexplained `n/a` — the task claims work that no recorded edit supports (HIGH). Likewise a task marked complete whose cited paths do not exist.
+- **Completion bookkeeping**: a task marked complete whose cited paths do not exist, or that claims work no recorded edit supports (HIGH).
 - Non-functional requirements not reflected in tasks (e.g., performance, security)
 - **Scope**: this pass only checks whether *stated* requirements have *stated* tasks, and whether the task record is internally honest. Whether the spec is *missing* operational tasks (observability, rollback, backups, runbooks) that no requirement called for is `/devspark-critic`'s responsibility.
 
@@ -198,7 +201,7 @@ Focus on high-signal findings. Limit to 50 findings total; aggregate remainder i
 
 #### G. Rationale & Traceability
 
-- Missing or incomplete **Rationale Summary** in any artifact (HIGH)
+- Missing or incomplete Spec/Plan **Rationale Summary** that omits the problem or consequential decisions (HIGH); do not require Tasks to repeat it
 - **Core-Problem drift** between spec and plan — the plan solves a meaningfully different problem than the spec describes (CRITICAL)
 - Major architectural / stack decisions in plan with no recorded tradeoff or alternatives considered (HIGH)
 - Decisions in plan that contradict an explicitly stated tradeoff in spec (CRITICAL)
@@ -320,6 +323,8 @@ Ask the user: "Would you like me to suggest concrete remediation edits for the t
 **Autonomy override**: if `--auto` (or a standing autonomy instruction) is in effect, skip the ask. Instead, recommend re-running `/devspark-tasks` — its Gate Remediation Merge step (§2a) reads this report's `findings:` block directly, merges it with `/devspark-critic`'s, and appends concrete fix tasks without an extra round-trip through this command.
 
 ### 10. Persist Gate Artifact
+
+Skip this step on a work branch (`WORK` scope): the §13 result is reported, not persisted.
 
 Before producing the report, compute `reviewed_artifacts`: for each artifact actually read (typically `spec.md`, `plan.md`, `tasks.md`), run `git hash-object <path>` and record the `path`/`hash` pair. This is mechanical -- do not skip it even when findings are empty.
 

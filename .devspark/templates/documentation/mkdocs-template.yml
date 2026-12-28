@@ -1,0 +1,30 @@
+# Render these three placeholders from the selected project and hosting configuration.
+site_name: "{{SITE_NAME}}"
+site_description: "Approved documentation for {{SITE_NAME}}"
+site_url: "{{SITE_URL}}"
+repo_url: "{{REPOSITORY_URL}}"
+edit_uri: blob/main/docs/
+docs_dir: docs
+site_dir: .site/documentation
+strict: true
+theme:
+  name: mkdocs
+plugins:
+  - search
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+exclude_docs: |
+  drafts/
+  internal/
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+nav:
+  - Home: index.md

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Unified branch-creation entry point .
-# The single place a DevSpark branch is created, for every route (spec|quick|fix).
+# Work branches establish a safe delivery branch without scaffolding a specification.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,25 +20,28 @@ JSON=false
 DRY_RUN=false
 ASSUME_YES=false
 DESCRIPTION=""
+BASE=""
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --type) TYPE="${2:-}"; shift 2 ;;
+        --base) BASE="${2:-}"; shift 2 ;;
         --short-name) SHORT_NAME="${2:-}"; shift 2 ;;
         --number) NUMBER="${2:-0}"; shift 2 ;;
         --json) JSON=true; shift ;;
         --dry-run) DRY_RUN=true; shift ;;
         --yes) ASSUME_YES=true; shift ;;
-        --help) err "Usage: ./new-branch.sh --type <spec|quick|fix> [--short-name <slug>] [--number N] [--json] [--dry-run] [--yes] <description>"; exit 0 ;;
+        --help) err "Usage: ./new-branch.sh --type <fix|work|hotfix|release> [--base <ref|sha>] [--short-name <slug>] [--number N] [--json] [--dry-run] [--yes] <description>"; exit 0 ;;
         *) DESCRIPTION="${DESCRIPTION:+$DESCRIPTION }$1"; shift ;;
     esac
 done
 
-# Branch type is required and explicit.
+# Branch type is required and explicit. New work never scaffolds a full-spec or quick-spec
+# bundle; existing bundles continue on their own branches.
 TYPE="$(printf '%s' "$TYPE" | tr '[:upper:]' '[:lower:]')"
 case "$TYPE" in
-    spec|quick|fix) ;;
-    *) die "type must be one of: spec, quick, fix" 1 ;;
+    fix|work|hotfix|release) ;;
+    *) die "type must be one of: fix, work, hotfix, release" 1 ;;
 esac
 
 if [[ -z "$SHORT_NAME" && -z "$DESCRIPTION" ]]; then
@@ -46,7 +49,10 @@ if [[ -z "$SHORT_NAME" && -z "$DESCRIPTION" ]]; then
 fi
 
 # Use the shared normalizer.
-if [[ -n "$SHORT_NAME" ]]; then
+if [[ "$TYPE" == "release" ]]; then
+    [[ -n "$SHORT_NAME" ]] || die "release requires --short-name <version>" 1
+    SLUG="$SHORT_NAME"
+elif [[ -n "$SHORT_NAME" ]]; then
     SLUG="$(clean_branch_name "$SHORT_NAME")"
 else
     SLUG="$(clean_branch_name "$DESCRIPTION")"
@@ -57,22 +63,39 @@ fi
 REPO_ROOT="$(get_repo_root)"
 HAS_GIT=false
 if has_git; then HAS_GIT=true; fi
+if [[ "$TYPE" != "fix" && "$HAS_GIT" != true ]]; then
+    die "$TYPE branches require a Git repository" 1
+fi
+if [[ "$TYPE" == "hotfix" || "$TYPE" == "release" ]]; then
+    [[ -n "$BASE" ]] || die "$TYPE requires an explicit --base; never default to main" 1
+fi
+if [[ -n "$BASE" ]]; then
+    [[ "$HAS_GIT" == true ]] || die "--base requires a Git repository" 1
+    BASE="$(git rev-parse --verify --end-of-options "${BASE}^{commit}")" || die "base does not resolve to a commit" 1
+    [[ -z "$(git status --porcelain)" ]] || die "explicit-base branch creation requires a clean worktree" 1
+fi
+if [[ "$TYPE" == "fix" ]]; then
+    CURRENT="$(get_current_branch)"
+    [[ "$CURRENT" != release/* && ! "$CURRENT" =~ ^[0-9]+-hotfix- ]] || die "use /devspark-release-hotfix on release/hotfix branches" 1
+fi
 
 # Derive the global index unless --number overrides it.
-if [[ "$((10#${NUMBER}))" -le 0 ]]; then
+if [[ "$TYPE" != "release" && "$((10#${NUMBER}))" -le 0 ]]; then
     NUMBER="$(get_next_unified_index)"
 fi
 
 # Guard against index collisions.
-if [[ "$(test_index_collision "$NUMBER" "$REPO_ROOT")" == "true" ]]; then
+if [[ "$TYPE" != "release" && "$(test_index_collision "$NUMBER" "$REPO_ROOT")" == "true" ]]; then
     die "index $(printf '%03d' "$((10#$NUMBER))") is already in use by an existing branch or spec directory - recompute" 2
 fi
 
 FEATURE_NUM="$(printf '%03d' "$((10#$NUMBER))")"
 BRANCH_NAME="${FEATURE_NUM}-${TYPE}-${SLUG}"
+if [[ "$TYPE" == "release" ]]; then BRANCH_NAME="release/$SLUG"; fi
 
 # 244-byte limit.
 if [[ "${#BRANCH_NAME}" -gt 244 ]]; then
+    [[ "$TYPE" != "release" ]] || die "release branch name exceeds 244 bytes" 1
     keep=$(( 244 - ${#FEATURE_NUM} - ${#TYPE} - 2 ))
     SLUG="$(printf '%s' "$SLUG" | cut -c1-"$keep" | sed 's/-$//')"
     BRANCH_NAME="${FEATURE_NUM}-${TYPE}-${SLUG}"
@@ -89,11 +112,11 @@ fi
 # Artifact destination by type .
 SPECS_DIR="$REPO_ROOT/.devspark.work/specs"
 QF_DIR="$REPO_ROOT/.devspark.work/quickfixes"
-TEMPLATE_NAME=""
 case "$TYPE" in
-    spec)  ARTIFACT_PATH="$SPECS_DIR/$BRANCH_NAME/spec.md"; TEMPLATE_NAME="spec-template.md" ;;
-    quick) ARTIFACT_PATH="$SPECS_DIR/$BRANCH_NAME/spec.md"; TEMPLATE_NAME="quick-spec-template.md" ;;
-    fix)   ARTIFACT_PATH="$QF_DIR/$BRANCH_NAME.md"; TEMPLATE_NAME="" ;;
+    fix)   ARTIFACT_PATH="$QF_DIR/$BRANCH_NAME.md" ;;
+    work)  ARTIFACT_PATH="$SPECS_DIR/$BRANCH_NAME/work.md" ;;
+    hotfix) ARTIFACT_PATH="$REPO_ROOT/.devspark.work/hotfixes/$BRANCH_NAME.md" ;;
+    release) ARTIFACT_PATH="" ;;
 esac
 
 SWITCHED=false
@@ -107,7 +130,7 @@ else
         proceed=$ASSUME_YES
         if [[ "$proceed" != true ]]; then
             if [[ -t 0 ]]; then
-                err "[new-branch] Create and switch to '$BRANCH_NAME' from '$CURRENT'? (y/N)"
+                err "[new-branch] Create and switch to '$BRANCH_NAME' from '${BASE:-$CURRENT}'? (y/N)"
                 read -r answer
                 [[ "$answer" =~ ^([yY]|[yY][eE][sS])$ ]] && proceed=true
             else
@@ -119,29 +142,26 @@ else
         # Create offline with bounded recompute and retry.
         attempt=0
         while true; do
-            if git checkout -b "$BRANCH_NAME" >/dev/null 2>&1; then SWITCHED=true; break; fi
+            start_args=()
+            [[ -z "$BASE" ]] || start_args=("$BASE")
+            if git checkout -b "$BRANCH_NAME" "${start_args[@]+"${start_args[@]}"}"; then SWITCHED=true; break; fi
+            [[ -z "$BASE" ]] || die "failed to create '$BRANCH_NAME' at explicit base; no retry with a different name" 2
             attempt=$((attempt + 1))
             if [[ "$attempt" -ge 3 ]]; then die "failed to create branch '$BRANCH_NAME' after $attempt attempts (it may already exist)" 2; fi
             NUMBER="$(get_next_unified_index)"
             FEATURE_NUM="$(printf '%03d' "$((10#$NUMBER))")"
             BRANCH_NAME="${FEATURE_NUM}-${TYPE}-${SLUG}"
-            if [[ "$TYPE" == "fix" ]]; then ARTIFACT_PATH="$QF_DIR/$BRANCH_NAME.md"; else ARTIFACT_PATH="$SPECS_DIR/$BRANCH_NAME/spec.md"; fi
+            if [[ "$TYPE" == "fix" ]]; then ARTIFACT_PATH="$QF_DIR/$BRANCH_NAME.md"
+            else ARTIFACT_PATH="$SPECS_DIR/$BRANCH_NAME/work.md"; fi
             err "[new-branch] retrying with recomputed index: $BRANCH_NAME"
         done
     else
         err "[new-branch] git not detected; scaffolding artifact without a branch"
     fi
 
-    # Scaffold artifact .
-    mkdir -p "$(dirname "$ARTIFACT_PATH")"
-    if [[ -n "$TEMPLATE_NAME" ]]; then
-        if template="$(resolve_template_path "$REPO_ROOT" "$TEMPLATE_NAME")"; then
-            cp "$template" "$ARTIFACT_PATH"
-        else
-            err "[new-branch] template $TEMPLATE_NAME not found; creating empty artifact"
-            : > "$ARTIFACT_PATH"
-        fi
-    else
+    if [[ "$TYPE" == "fix" ]]; then
+        # Minimal quickfix record with the year as metadata; a work branch scaffolds nothing.
+        mkdir -p "$(dirname "$ARTIFACT_PATH")"
         year="$(date +%Y)"
         printf '# Quickfix: %s\n\n**Created**: %s - **Branch**: `%s` - **Year**: %s\n' \
             "$SLUG" "$(date +%Y-%m-%d)" "$BRANCH_NAME" "$year" > "$ARTIFACT_PATH"

@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 description: Move existing flat .knowledge/ docs (architecture, patterns, operations) into the opt-in entity-ontology layout under .knowledge/entities/<id>/, then rebuild the knowledge index (optional, human-confirmed).
 ---
 
@@ -27,7 +27,7 @@ you don't have to migrate every doc in one pass.
 ## Outline
 
 1. **Fetch the script.** Retrieve `scripts/migrate-knowledge-to-entities.py` from the same
-   cache-busted BSW distribution source used by the install/upgrade quickstart (never a
+   cache-busted DEVSPARK distribution source used by the install/upgrade quickstart (never a
    webpage-fetch tool — see that guide's Step 0).
 
 2. **Dry-run first.**

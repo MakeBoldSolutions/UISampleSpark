@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Quickfix context gathering script
 # Supports rapid bug fixes and small features without full spec overhead
 
@@ -59,6 +59,10 @@ REPO_ROOT=$(get_repo_root)
 CONSTITUTION_PATH="$REPO_ROOT/.knowledge/governance/constitution.md"
 QUICKFIX_DIR="$REPO_ROOT/.devspark.work/quickfixes"
 CURRENT_BRANCH=$(get_current_branch)
+if [[ "$CURRENT_BRANCH" == release/* || "$CURRENT_BRANCH" =~ ^[0-9]+-hotfix- ]]; then
+    printf '%s\n' '[quickfix] Use /devspark-release-hotfix for a deployed release, not quickfix.' >&2
+    exit 1
+fi
 
 # Check constitution exists
 CONSTITUTION_EXISTS="false"
@@ -68,10 +72,8 @@ fi
 
 # Quickfix branch and record naming flows
 # through the unified allocator + slug normalizer (same ones new-branch.sh
-# uses), producing NNN-fix-<slug> instead of the legacy QF-YYYY-NNN. The year
-# is retained only as metadata inside the record body. Legacy QF-YYYY-NNN records remain readable via the
+# uses), producing NNN-fix-<slug> instead of the legacy QF-YYYY-NNN. Legacy QF-YYYY-NNN records remain readable via the
 # unified allocator's scan of both formats.
-YEAR=$(date +%Y)
 SLUG_SOURCE="${DESCRIPTION:-quickfix}"
 SLUG=$(clean_branch_name "$SLUG_SOURCE")
 SLUG=$(printf '%s' "$SLUG" | tr '-' '\n' | grep -v '^$' | head -4 | tr '\n' '-' | sed 's/-$//')
@@ -137,7 +139,9 @@ QUICKFIXES_JSON="[]"
 if [[ -d "$QUICKFIX_DIR" ]]; then
     QUICKFIXES_JSON=$(ls "$QUICKFIX_DIR"/*.md 2>/dev/null | while read -r f; do
         basename "$f" .md
-    done | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo '[]')
+    done | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null) || true
+    # ls fails when nothing matches, after jq has already printed [].
+    [[ -n "$QUICKFIXES_JSON" ]] || QUICKFIXES_JSON="[]"
 fi
 
 # Output JSON if requested

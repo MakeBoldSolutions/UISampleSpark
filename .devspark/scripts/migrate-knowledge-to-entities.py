@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Opt-in migration: flat type-folder knowledge docs -> entity-ontology layout.
 
 Per constitution Principle I, adopting .knowledge/entities/ is an explicit, human-run, reversible

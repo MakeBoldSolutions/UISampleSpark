@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 
 # Consolidated prerequisite checking script
 #
@@ -58,6 +58,8 @@ for arg in "$@"; do
             PATHS_ONLY=true
             ;;
         --timeout-seconds=*)
+            # Accepted for parity with check-prerequisites.ps1 -TimeoutSeconds; neither script waits.
+            # shellcheck disable=SC2034
             TIMEOUT_SECONDS="${arg#*=}"
             ;;
         --help|-h)
@@ -131,14 +133,15 @@ if $PATHS_ONLY; then
 fi
 
 # Validate required directories and files
-if [[ ! -d "$FEATURE_DIR" ]]; then
+if [[ ! -d "$FEATURE_DIR" && ! "$CURRENT_BRANCH" =~ ^[0-9]{3}-work- ]]; then
     echo "ERROR: Feature directory not found: $FEATURE_DIR" >&2
     echo "Run /devspark-specify first to create the feature structure." >&2
     exit 1
 fi
 
-# Check for plan.md if required (full-spec routes only; quick-spec/quickfix never produce plan.md)
-if $REQUIRE_PLAN && [[ ! -f "$IMPL_PLAN" ]]; then
+# Check for plan.md if required (full-spec routes only; quick-spec/quickfix never produce plan.md).
+# On a work branch planning is optional, so a missing plan never blocks.
+if $REQUIRE_PLAN && [[ ! -f "$IMPL_PLAN" && ! "$CURRENT_BRANCH" =~ ^[0-9]{3}-work- ]]; then
     echo "ERROR: plan.md not found in $FEATURE_DIR" >&2
     echo "Run /devspark-plan first to create the implementation plan." >&2
     exit 1
@@ -169,6 +172,12 @@ fi
 if $INCLUDE_TASKS && [[ -f "$TASKS" ]]; then
     docs+=("tasks.md")
 fi
+if [[ "$CURRENT_BRANCH" =~ ^[0-9]{3}-work- && -f "$FEATURE_SPEC" ]]; then
+    docs+=("work.md")
+fi
+if [[ "$CURRENT_BRANCH" =~ ^[0-9]{3}-work- && -f "$IMPL_PLAN" ]]; then
+    docs+=("plan.md")
+fi
 
 # Checklist status (M-03: scripts compute, models judge -- exact counts, not LLM arithmetic)
 CHECKLISTS_DIR="$FEATURE_DIR/checklists"
@@ -179,8 +188,8 @@ checklists_overall="PASS"
 if [[ -d "$CHECKLISTS_DIR" ]]; then
     for f in "$CHECKLISTS_DIR"/*.md; do
         [[ -f "$f" ]] || continue
-        total=$(grep -cE '^\s*-\s*\[[xX ]\]' "$f" || true)
-        completed=$(grep -cE '^\s*-\s*\[[xX]\]' "$f" || true)
+        total=$(grep -cE '^[[:space:]]*-[[:space:]]*\[[xX ]\]' "$f" || true)
+        completed=$(grep -cE '^[[:space:]]*-[[:space:]]*\[[xX]\]' "$f" || true)
         incomplete=$((total - completed))
         checklist_names+=("$(basename "$f")")
         checklist_totals+=("$total")
@@ -197,7 +206,7 @@ if $JSON_MODE; then
     if [[ ${#docs[@]} -eq 0 ]]; then
         json_docs="[]"
     else
-        json_docs=$(printf '"%s",' "${docs[@]}")
+        json_docs=$(printf '"%s",' ${docs[@]+"${docs[@]}"})
         json_docs="[${json_docs%,}]"
     fi
 

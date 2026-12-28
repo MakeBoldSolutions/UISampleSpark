@@ -1,6 +1,6 @@
 # Evidence-Backed Intake Template
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 Use this when starting `/devspark-specify` for non-trivial work. The goal is to provide grounded evidence up front so the spec maps facts instead of re-deriving them.
 

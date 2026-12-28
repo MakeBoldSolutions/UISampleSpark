@@ -1,18 +1,18 @@
-# BSW.DevSpark Skills Guide
+# DevSpark Skills Guide
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 Source standard: <https://agentskills.io/specification>  
 Last reviewed: 2026-05-19
 
-This guide defines how BSW.DevSpark uses portable Agent Skills inside this
+This guide defines how DevSpark uses portable Agent Skills inside this
 repository. The upstream Agent Skills specification remains authoritative for
-portable skill package format. BSW.DevSpark adds repository conventions for
+portable skill package format. DevSpark adds repository conventions for
 validation, command integration, context engineering, and lifecycle governance.
 
-## BSW.DevSpark Position
+## DevSpark Position
 
-BSW.DevSpark is not a replacement for the Agent Skills ecosystem. BSW.DevSpark treats
+DevSpark is not a replacement for the Agent Skills ecosystem. DevSpark treats
 skills as portable capability packages inside a governed lifecycle orchestration
 system.
 
@@ -22,13 +22,13 @@ The intended boundary is:
 command -> adapter -> skill -> context scripts -> agent reasoning -> artifact
 ```
 
-Commands own BSW.DevSpark-specific lifecycle behavior. Skills own portable
+Commands own DevSpark-specific lifecycle behavior. Skills own portable
 capability instructions. The adapter contract defines how a command invokes a
-skill without leaking BSW.DevSpark-only behavior into `SKILL.md`.
+skill without leaking DevSpark-only behavior into `SKILL.md`.
 
 ## Repository Layout
 
-BSW.DevSpark skills live under `templates/skills/`:
+DevSpark skills live under `templates/skills/`:
 
 ```text
 templates/skills/
@@ -69,9 +69,9 @@ Use this split when designing or reviewing skill work:
 | Context-gathering helper scripts | Skill |
 | Command-to-skill input and output mapping | Adapter contract |
 
-A skill must be useful outside BSW.DevSpark. It must not require branch creation,
-multi-app registry resolution, BSW.DevSpark gate execution, or any installed
-BSW.DevSpark CLI behavior to perform its core task.
+A skill must be useful outside DevSpark. It must not require branch creation,
+multi-app registry resolution, DevSpark gate execution, or any installed
+DevSpark CLI behavior to perform its core task.
 
 ## Skill Package Shape
 
@@ -82,9 +82,9 @@ Optional sibling directories can provide supporting resources:
 - `references/` for on-demand documentation.
 - `assets/` for templates, static resources, images, or data files.
 
-Only `SKILL.md` is required by the upstream spec. BSW.DevSpark may require
+Only `SKILL.md` is required by the upstream spec. DevSpark may require
 additional directories for specific skills when the feature spec calls for them.
-For `write-spec`, BSW.DevSpark requires `scripts/` because the pilot must
+For `write-spec`, DevSpark requires `scripts/` because the pilot must
 demonstrate deterministic context gathering.
 
 ## SKILL.md Format
@@ -93,7 +93,7 @@ demonstrate deterministic context gathering.
 The frontmatter is the discovery surface loaded by clients before activation.
 The body is loaded only after the agent decides to use the skill.
 
-Minimal BSW.DevSpark-managed form:
+Minimal DevSpark-managed form:
 
 ```yaml
 ---
@@ -104,7 +104,7 @@ metadata:
 ---
 ```
 
-BSW.DevSpark-managed skills must not use BSW.DevSpark command frontmatter keys such as
+DevSpark-managed skills must not use DevSpark command frontmatter keys such as
 `handoffs`, `scripts` in the command-prompt sense, `classification`,
 `required_gates`, or `recommended_next_step`.
 
@@ -129,17 +129,17 @@ BSW.DevSpark-managed skills must not use BSW.DevSpark command frontmatter keys s
 - `allowed-tools`: Optional and experimental. Space-separated tool approval
   string. Support varies by client.
 
-### BSW.DevSpark Addendum
+### DevSpark Addendum
 
-- BSW.DevSpark skills must declare `metadata.version` as a quoted semantic-version
+- DevSpark skills must declare `metadata.version` as a quoted semantic-version
   string.
-- BSW.DevSpark skills must not use a top-level `version` field.
-- BSW.DevSpark skills must not include BSW.DevSpark command-only frontmatter keys.
+- DevSpark skills must not use a top-level `version` field.
+- DevSpark skills must not include DevSpark command-only frontmatter keys.
 - Skill descriptions must be discovery-rich. Include phrases users are likely
   to use when asking for the capability.
 - `allowed-tools` is deferred for the pilot unless the feature spec is amended.
 
-BSW.DevSpark uses `metadata.version` because the upstream spec reserves `metadata`
+DevSpark uses `metadata.version` because the upstream spec reserves `metadata`
 for additional key-value properties while keeping the top-level frontmatter
 dialect portable.
 
@@ -149,7 +149,7 @@ The skill body contains task instructions. The upstream spec does not impose a
 strict body schema, but recommends keeping `SKILL.md` small and moving detailed
 material into referenced files.
 
-For BSW.DevSpark:
+For DevSpark:
 
 - Keep the body at or below 500 lines and roughly 5000 tokens.
 - Put reusable details in `references/` instead of expanding `SKILL.md`.
@@ -157,12 +157,12 @@ For BSW.DevSpark:
 - Avoid deep reference chains; keep references one level from `SKILL.md` when
   practical.
 - State what the skill does when repository context is unavailable.
-- Keep BSW.DevSpark lifecycle behavior out of the skill body unless framed as host
+- Keep DevSpark lifecycle behavior out of the skill body unless framed as host
   context supplied by an adapter.
 
 ## Context Engineering
 
-BSW.DevSpark skills should demonstrate that a capability is more than prompt text.
+DevSpark skills should demonstrate that a capability is more than prompt text.
 When a skill needs repository knowledge, prefer deterministic context gathering
 over freeform exploration.
 
@@ -170,7 +170,7 @@ Context scripts should:
 
 - Produce structured, compact output.
 - Work without mutating the repository.
-- Degrade gracefully outside a BSW.DevSpark-enabled repository.
+- Degrade gracefully outside a DevSpark-enabled repository.
 - Report skipped context explicitly.
 - Avoid blocking the skill when non-critical context cannot be collected.
 
@@ -180,7 +180,7 @@ generated spec assumptions.
 
 ## Script Parity
 
-The BSW.DevSpark constitution requires platform parity. If a skill bundles
+The DevSpark constitution requires platform parity. If a skill bundles
 executable scripts, provide equivalent PowerShell and Bash variants for each
 capability.
 
@@ -197,13 +197,13 @@ Script guidance:
 
 ## References
 
-Shared references under `templates/skills/references/` apply to all BSW.DevSpark
+Shared references under `templates/skills/references/` apply to all DevSpark
 skills. Skill-local references under `templates/skills/<skill-name>/references/`
 apply only to that skill.
 
 Use shared references for:
 
-- BSW.DevSpark skills conventions.
+- DevSpark skills conventions.
 - Upstream Agent Skills rules.
 - Cross-skill validation guidance.
 - Adapter and lifecycle concepts that future skills should reuse.
@@ -221,7 +221,7 @@ The upstream spec allows `assets/` for templates, static resources, images, and
 data files. Add assets only when a reusable artifact is clearer than inline
 Markdown or a reference file.
 
-For BSW.DevSpark, assets should be portable with the skill folder. Do not place
+For DevSpark, assets should be portable with the skill folder. Do not place
 skill assets in `.knowledge/`, because `.knowledge/` is repository-owned
 work product and must not be installed or modified by framework operations.
 
@@ -240,11 +240,11 @@ current task.
 
 ## Validation Surface
 
-BSW.DevSpark skills are validated at three layers:
+DevSpark skills are validated at three layers:
 
 1. Upstream Agent Skills package rules.
-2. BSW.DevSpark skill-validation contract rules.
-3. Adapter contract rules when a BSW.DevSpark command invokes the skill.
+2. DevSpark skill-validation contract rules.
+3. Adapter contract rules when a DevSpark command invokes the skill.
 
 Expected validation surfaces:
 
@@ -260,10 +260,10 @@ must fail validation.
 
 ## Adding a Skill
 
-Use this workflow for future BSW.DevSpark skills:
+Use this workflow for future DevSpark skills:
 
 1. Start from a spec that justifies why the capability should be a skill.
-2. Confirm the skill has a portable core that can work outside BSW.DevSpark.
+2. Confirm the skill has a portable core that can work outside DevSpark.
 3. Define the command-to-skill adapter boundary if a command will invoke it.
 4. Create `templates/skills/<skill-name>/SKILL.md`.
 5. Add skill-local `references/`, `scripts/`, or `assets/` only when needed.
@@ -272,7 +272,7 @@ Use this workflow for future BSW.DevSpark skills:
 8. Run markdownlint and skill validation before review.
 
 Do not auto-convert existing commands into skills without a spec. Avoid tiny
-skills that only wrap one sentence of prompt text; a BSW.DevSpark skill should
+skills that only wrap one sentence of prompt text; a DevSpark skill should
 package a durable capability with clear context and validation boundaries.
 
 ## Pilot Skill: write-spec
@@ -281,7 +281,7 @@ The `write-spec` pilot is intentionally narrow:
 
 - It drafts specs only.
 - It does not orchestrate planning or task generation.
-- It must run in a skills-compatible client without BSW.DevSpark installed.
+- It must run in a skills-compatible client without DevSpark installed.
 - It must produce a valid `spec.md` against the shared spec validation
   contract.
 - It must start specs in `Draft` status.
@@ -294,7 +294,7 @@ The `write-spec` pilot is intentionally narrow:
 
 ## Review Checklist
 
-Use this checklist while implementing or reviewing BSW.DevSpark skills:
+Use this checklist while implementing or reviewing DevSpark skills:
 
 - `SKILL.md` exists at the skill root.
 - Frontmatter parses as YAML.
@@ -303,9 +303,9 @@ Use this checklist while implementing or reviewing BSW.DevSpark skills:
 - `description` is non-empty, within 1024 characters, and discovery-rich.
 - `metadata.version` exists and is quoted.
 - No top-level `version` field exists.
-- No BSW.DevSpark command-only frontmatter keys exist.
-- Body is within the BSW.DevSpark budget.
-- Body can guide a non-BSW.DevSpark client through the core task.
+- No DevSpark command-only frontmatter keys exist.
+- Body is within the DevSpark budget.
+- Body can guide a non-DevSpark client through the core task.
 - Body references support files using relative paths from the skill root.
 - Shared references are not duplicated in skill-local references.
 - Required scripts have paired PowerShell and Bash implementations.

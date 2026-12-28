@@ -1,8 +1,8 @@
-# BSW.DevSpark Prompt Templates
+# DevSpark Prompt Templates
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
-This directory contains the **core deliverable** of BSW.DevSpark — prompt templates that give AI coding assistants structured commands for specification-driven development.
+This directory contains the **core deliverable** of DevSpark — prompt templates that give AI coding assistants structured commands for specification-driven development.
 
 ## Commands (`commands/`)
 
@@ -10,7 +10,7 @@ Each file in `commands/` is a slash-command prompt (e.g., `/devspark-specify`, `
 
 Terminology used by these templates:
 
-- **Prompt** files are BSW.DevSpark workflow command surfaces.
+- **Prompt** files are DevSpark workflow command surfaces.
 - **Agents** are AI runtime or client integrations that execute prompts.
 - **Skills** are portable capability packages prompts may delegate to.
 - **Participants** are human or AI-filled team members responsible for work,
@@ -18,18 +18,19 @@ Terminology used by these templates:
 - **Roles** are responsibility labels for participants, such as owner, planner,
   implementer, reviewer, critic, or scribe.
 
-BSW.DevSpark ownership follows four roots:
+DevSpark ownership follows four roots:
 
 - `.devspark/` is framework-managed stock content
 - `.devspark.work/` contains temporary plans, operations, configuration, and overrides
 - `.knowledge/` contains current authoritative truth plus published user-facing guidance (`.knowledge/guides/`)
 - `.archive/` is the landing place for all old work products, grouped by release
 
-The collection includes 38 active commands.
+The collection includes 39 active commands.
 
 | File                       | Command                           | Purpose                                                                                          |
 | -------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `specify.md`               | `/devspark-specify`               | Define requirements and user stories                                                             |
+| `roadmap.md`               | `/devspark-roadmap`               | Optional: product Vision and the path to it as right-sized Prospective Specs; never required     |
 | `plan.md`                  | `/devspark-plan`                  | Create technical implementation plan                                                             |
 | `tasks.md`                 | `/devspark-tasks`                 | Generate actionable task list                                                                    |
 | `implement.md`             | `/devspark-implement`             | Execute tasks to build the feature                                                               |
@@ -75,7 +76,11 @@ The collection includes 38 active commands.
 | `checklist-template.md`       | Template structure for quality checklists                          |
 | `spec-validation-contract.md` | Shared validation contract for spec structure and required content |
 | `agent-file-template.md`      | Template for agent configuration files                             |
+| `roadmap-template.md`         | Optional vision, roadmap and Prospective Spec shapes for `/devspark-roadmap` |
 | `vscode-settings.json`        | Recommended VS Code settings                                       |
+| `documentation/index-template.md` | Landing page for an approved document corpus |
+| `documentation/mkdocs-template.yml` | Strict Markdown site configuration for repositories without a publisher |
+| `documentation/github-pages-workflow-template.yml` | Validate document PRs and publish the selected site from `main` |
 
 The stock spec, quick-spec, plan, and tasks templates include optional
 `participants` YAML frontmatter examples. This metadata is advisory

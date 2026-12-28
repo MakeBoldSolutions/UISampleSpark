@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 
 # Update agent context files with information from plan.md
 #
@@ -417,7 +417,7 @@ create_new_agent_file() {
         "s|\[LAST 3 FEATURES AND WHAT THEY ADDED\]|$recent_change|"
     )
     
-    for substitution in "${substitutions[@]}"; do
+    for substitution in ${substitutions[@]+"${substitutions[@]}"}; do
         if ! sed -i.bak -e "$substitution" "$temp_file"; then
             log_error "Failed to perform substitution: $substitution"
             rm -f "$temp_file" "$temp_file.bak"
@@ -508,7 +508,7 @@ update_existing_agent_file() {
             # Add new tech entries before closing the section
             if [[ $tech_entries_added == false ]] && [[ ${#new_tech_entries[@]} -gt 0 ]]; then
                 append_blank_separator
-                printf '%s\n' "${new_tech_entries[@]}" >> "$temp_file"
+                printf '%s\n' ${new_tech_entries[@]+"${new_tech_entries[@]}"} >> "$temp_file"
                 tech_entries_added=true
             fi
             append_blank_separator
@@ -519,7 +519,7 @@ update_existing_agent_file() {
             # Add new tech entries after the blank line that follows the heading
             if [[ $tech_entries_added == false ]] && [[ ${#new_tech_entries[@]} -gt 0 ]]; then
                 append_blank_separator
-                printf '%s\n' "${new_tech_entries[@]}" >> "$temp_file"
+                printf '%s\n' ${new_tech_entries[@]+"${new_tech_entries[@]}"} >> "$temp_file"
                 tech_entries_added=true
                 continue
             fi
@@ -528,7 +528,7 @@ update_existing_agent_file() {
         elif [[ $in_tech_section == true ]] && [[ "$line" != "- "* ]]; then
             if [[ $tech_entries_added == false ]] && [[ ${#new_tech_entries[@]} -gt 0 ]]; then
                 append_blank_separator
-                printf '%s\n' "${new_tech_entries[@]}" >> "$temp_file"
+                printf '%s\n' ${new_tech_entries[@]+"${new_tech_entries[@]}"} >> "$temp_file"
                 tech_entries_added=true
             fi
             append_blank_separator
@@ -575,7 +575,7 @@ update_existing_agent_file() {
     # Post-loop check: if we're still in the Active Technologies section and haven't added new entries
     if [[ $in_tech_section == true ]] && [[ $tech_entries_added == false ]] && [[ ${#new_tech_entries[@]} -gt 0 ]]; then
         append_blank_separator
-        printf '%s\n' "${new_tech_entries[@]}" >> "$temp_file"
+        printf '%s\n' ${new_tech_entries[@]+"${new_tech_entries[@]}"} >> "$temp_file"
         tech_entries_added=true
     fi
     
@@ -583,7 +583,7 @@ update_existing_agent_file() {
     if [[ $has_active_technologies -eq 0 ]] && [[ ${#new_tech_entries[@]} -gt 0 ]]; then
         echo "" >> "$temp_file"
         echo "## Active Technologies" >> "$temp_file"
-        printf '%s\n' "${new_tech_entries[@]}" >> "$temp_file"
+        printf '%s\n' ${new_tech_entries[@]+"${new_tech_entries[@]}"} >> "$temp_file"
         tech_entries_added=true
     fi
     

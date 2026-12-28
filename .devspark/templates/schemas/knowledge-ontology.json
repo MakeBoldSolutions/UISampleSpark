@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/knowledge-ontology.json",
-  "title": "BSW.DevSpark Knowledge Ontology",
+  "$id": "https://dev.makeboldspark.com/schemas/knowledge-ontology.json",
+  "title": "DevSpark Knowledge Ontology",
   "description": "Authoritative machine-readable vocabulary for the Knowledge supply contract. Tooling, schemas, and prompts read this instead of restating the lists independently; a contract test proves it stays synchronized with build_knowledge_index.py, entity-node.schema.json, and taxonomy-registry.schema.json.",
   "forms": {
     "description": "Structural kind of a Knowledge artifact: what the artifact IS. Derived, never authored and never assignable by the taxonomy registry.",

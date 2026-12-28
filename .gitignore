@@ -420,7 +420,8 @@ ehthumbs_vista.db
 ApplicationInsights.config
 nul
 
-# DevSpark - personal overrides (never commit)
+# DevSpark — personal overrides (never commit)
+.devspark.work/*/commands/
 /UISampleSpark.UI/wwwroot/react/
 /client/coverage/
 /client/test-results/

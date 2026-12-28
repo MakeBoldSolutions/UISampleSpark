@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
+#requires -Version 7.0
 # Setup implementation plan for a feature
 
 [CmdletBinding()]
@@ -39,11 +40,20 @@ if (-not (Test-FeatureBranch -Branch $paths.CURRENT_BRANCH -HasGit $paths.HAS_GI
 # Ensure the feature directory exists
 New-Item -ItemType Directory -Path $paths.FEATURE_DIR -Force | Out-Null
 
+# A work branch has no specification: its optional work.md is a resume note, not a spec, and an
+# optional plan is written by /devspark-plan only when planning is justified, never from the
+# full-spec template.
+$workBranch = $paths.CURRENT_BRANCH -match '^\d{3}-work-'
+$featureSpec = if ($workBranch) { '' } else { $paths.FEATURE_SPEC }
+$workNote = if ($workBranch -and (Test-Path $paths.FEATURE_SPEC -PathType Leaf)) { $paths.FEATURE_SPEC } else { '' }
+
 # Copy plan template from override/stock fallback chain if it exists
 $template = Resolve-TemplatePath -RepoRoot $paths.REPO_ROOT -TemplateName 'plan-template.md'
 $planExists = Test-Path $paths.IMPL_PLAN
 $planMode = if ($Reset) { 'reset' } elseif ($planExists) { 'revise' } else { 'create' }
-if ($planExists -and -not $Reset) {
+if ($workBranch) {
+    if (-not $Json) { Write-Output "Work branch: no specification; an optional plan may be written at $($paths.IMPL_PLAN)" }
+} elseif ($planExists -and -not $Reset) {
     if (-not $Json) { Write-Output "Preserved existing plan at $($paths.IMPL_PLAN)" }
 } elseif ($template -and (Test-Path $template)) {
     Copy-Item $template $paths.IMPL_PLAN -Force
@@ -54,14 +64,13 @@ if ($planExists -and -not $Reset) {
     New-Item -ItemType File -Path $paths.IMPL_PLAN -Force | Out-Null
 }
 
-# Knowledge documents: parse
-# functional requirements out of the now-populated spec.md and emit/refresh
-# knowledge/fr-###.md + knowledge/feature.md's links.requirements. Gated by a
-# git hash-object staleness check (research.md) stored as an internal comment
-# in feature.md -- never part of the OKF frontmatter contract. Best-effort:
-# any failure here must not affect this script's JSON output or exit code.
+# Knowledge overview: write knowledge/feature.md, which references (never copies) the spec
+# sections that carry consumed spec knowledge. No per-requirement records are generated.
+# Gated by a git hash-object staleness check stored as an internal comment in feature.md --
+# never part of the OKF frontmatter contract. Best-effort: any failure here must not affect
+# this script's JSON output or exit code.
 try {
-    if (Test-Path $paths.FEATURE_SPEC) {
+    if ($featureSpec -and (Test-Path $featureSpec)) {
         $specHash = $null
         try { $specHash = (git hash-object $paths.FEATURE_SPEC 2>$null) } catch {}
         $featureDocPath = Join-Path $paths.FEATURE_DIR 'knowledge/feature.md'
@@ -72,18 +81,6 @@ try {
         }
         if (-not $specHash -or $priorHash -ne $specHash) {
             $specContent = Get-Content $paths.FEATURE_SPEC -Raw
-            $frIds = @()
-            [regex]::Matches($specContent, '(?m)^-\s+\*\*(FR-\d+)\*\*:\s*(.+)$') | ForEach-Object {
-                $frId = $_.Groups[1].Value.ToLower()
-                # First-sentence heuristic: split on ". " followed by an uppercase letter,
-                # but not when preceded by a common abbreviation (e.g., i.e., etc.) so
-                # titles aren't truncated mid-abbreviation (PR #61822 M-02).
-                $frTitle = ([regex]::Split($_.Groups[2].Value.Trim(), '(?<!e\.g)(?<!i\.e)(?<!etc)\.\s+(?=[A-Z])'))[0].TrimEnd('.')
-                $frIds += $frId
-                New-KnowledgeDocument -FeatureDir $paths.FEATURE_DIR -Id $frId -Type 'requirement' `
-                    -Title $frTitle -Status 'draft' -Links @{ feature = 'feature'; implemented_by = @() } `
-                    -GeneratedBy 'setup-plan' | Out-Null
-            }
             $featureTitle = $paths.CURRENT_BRANCH
             if ($specContent -match '(?m)^# Feature Specification:\s*(.+)$') { $featureTitle = $Matches[1].Trim() }
             # Reference (never copy) the spec sections that carry consumed spec knowledge; a
@@ -95,7 +92,7 @@ try {
             }
             $wrote = New-KnowledgeDocument -FeatureDir $paths.FEATURE_DIR -Id 'feature' -Type 'feature' `
                 -Title $featureTitle -Status 'draft' -GeneratedBy 'setup-plan' `
-                -Links @{ requirements = $frIds; spec_sections = $sectionPresent; spec_sections_absent = $sectionAbsent }
+                -Links @{ requirements = @(); spec_sections = $sectionPresent; spec_sections_absent = $sectionAbsent }
             if ($wrote -and $specHash -and (Test-Path $featureDocPath)) {
                 # Below the closing frontmatter delimiter: above it, the YAML block stops being
                 # recognised and markdownlint reads the delimiters as setext headings.
@@ -119,21 +116,25 @@ try {
 # Output results
 if ($Json) {
     $result = [PSCustomObject]@{
-        FEATURE_SPEC = $paths.FEATURE_SPEC
+        FEATURE_SPEC = $featureSpec
         IMPL_PLAN = $paths.IMPL_PLAN
         SPECS_DIR = $paths.FEATURE_DIR
         BRANCH = $paths.CURRENT_BRANCH
         HAS_GIT = $paths.HAS_GIT
         PLAN_EXISTS = $planExists
         PLAN_MODE = $planMode
+        WORK_BRANCH = [bool]$workBranch
+        WORK_NOTE = $workNote
     }
     $result | ConvertTo-Json
 } else {
-    Write-Output "FEATURE_SPEC: $($paths.FEATURE_SPEC)"
+    Write-Output "FEATURE_SPEC: $featureSpec"
     Write-Output "IMPL_PLAN: $($paths.IMPL_PLAN)"
     Write-Output "SPECS_DIR: $($paths.FEATURE_DIR)"
     Write-Output "BRANCH: $($paths.CURRENT_BRANCH)"
     Write-Output "HAS_GIT: $($paths.HAS_GIT)"
     Write-Output "PLAN_EXISTS: $planExists"
     Write-Output "PLAN_MODE: $planMode"
+    Write-Output "WORK_BRANCH: $([bool]$workBranch)"
+    Write-Output "WORK_NOTE: $workNote"
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Evidence-based `.knowledge` maintenance discovery for `/devspark.discover-knowledge`.
 
 Discovery proposes, evidence supports, humans approve: this script never promotes inferred
@@ -1093,8 +1093,8 @@ def main() -> int:
         "REPO_ROOT": str(repo),
         "SCOPE": scope,
         "FINDINGS": findings,
-        "SCOPED_FINDINGS": scoped_findings,
-        "GLOBAL_FINDINGS": global_findings,
+        # FINDINGS is the scoped list unless --include-global merged the global one into it.
+        "GLOBAL_FINDINGS": [] if args.include_global else global_findings,
         "SUMMARY": {
             "total_findings": len(findings),
             "by_category": by_category,

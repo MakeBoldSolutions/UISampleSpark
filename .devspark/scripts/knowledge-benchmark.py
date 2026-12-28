@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Canonical `.knowledge` retrieval evaluation harness (DevSpark 7.6.1).
 
 Reuses `/devspark-explain`'s own retrieval engine (`scripts/explain-context.py`) unmodified --

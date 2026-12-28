@@ -1,8 +1,8 @@
 # CLAUDE.md — Agent Instructions
 
-## BSW.DevSpark Commands
+## DevSpark Commands
 
-This project uses BSW.DevSpark for spec-driven development. Available slash commands:
+This project uses DevSpark for spec-driven development. Available slash commands:
 
 - `/devspark-specify` — Define requirements and user stories
 - `/devspark-plan` — Create implementation plan
@@ -20,4 +20,4 @@ Read `.knowledge/governance/constitution.md` before making changes — it define
 
 ## History
 
-Migrated from DevSpark v2.6.0 to Bold (2026-07-12), then converted to BSW.DevSpark (2026-10-11). `.archive/index.md` holds the earlier migration record and DevSpark-era documentation. Reference docs, ADRs and prior feature records are in `.knowledge/`.
+Migrated from DevSpark v2.6.0 to Bold (2026-07-12), then converted to DevSpark (2026-10-11). `.archive/index.md` holds the earlier migration record and DevSpark-era documentation. Reference docs, ADRs and prior feature records are in `.knowledge/`.

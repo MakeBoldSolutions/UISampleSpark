@@ -1,6 +1,6 @@
 # Work-Item Review Standard
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 **Calibrated against**: `tests/fixtures/workitem-review/calibration-corpus.json`, `corpus_version: 1`
 

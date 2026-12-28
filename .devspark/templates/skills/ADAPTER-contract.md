@@ -1,8 +1,8 @@
 # Adapter Contract
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
-This document defines how a BSW.DevSpark command invokes an Agent Skill. It covers
+This document defines how a DevSpark command invokes an Agent Skill. It covers
 skill discovery, input mapping, output mapping, responsibility split, and
 backward-compatibility rules.
 
@@ -10,17 +10,17 @@ backward-compatibility rules.
 
 ## Purpose
 
-A BSW.DevSpark command owns lifecycle governance. A skill owns portable capability.
+A DevSpark command owns lifecycle governance. A skill owns portable capability.
 The adapter contract is the boundary between them. Following this contract
 ensures the skill remains portable — usable in any skills-compatible client
-without BSW.DevSpark installed — while the command preserves full governance
-behavior for BSW.DevSpark users.
+without DevSpark installed — while the command preserves full governance
+behavior for DevSpark users.
 
 ---
 
 ## Skill Discovery
 
-A BSW.DevSpark command resolves a skill by path:
+A DevSpark command resolves a skill by path:
 
 ```text
 templates/skills/<skill-name>/SKILL.md
@@ -57,7 +57,7 @@ amendment.
 | Skill-to-command output mapping | Adapter contract (this document) |
 
 Multi-app scoping is always a command responsibility. The skill must not receive
-app registry data, multi-app resolution paths, or any BSW.DevSpark-specific
+app registry data, multi-app resolution paths, or any DevSpark-specific
 governance state. The command resolves scope first, then passes only the
 resolved context variables listed below.
 
@@ -80,7 +80,7 @@ appear in both the command's delegation block and in this document. They are
 machine-verifiable by the adapter contract test.
 
 Multi-app scope (`$APP_SCOPE`) is resolved by the command and is NOT passed
-into the skill. It is a BSW.DevSpark-specific governance concern that does not
+into the skill. It is a DevSpark-specific governance concern that does not
 belong in a portable skill body.
 
 ---
@@ -88,7 +88,7 @@ belong in a portable skill body.
 ## Output Mapping
 
 The skill produces a draft artifact. The command places it into the
-BSW.DevSpark-governed path.
+DevSpark-governed path.
 
 | Skill output | Command action |
 | ------------ | -------------- |
@@ -97,7 +97,7 @@ BSW.DevSpark-governed path.
 | `Assumptions` section | Preserved verbatim in the placed spec |
 
 The skill must not write directly to `SPEC_FILE` or any `.knowledge/` path.
-Writing to BSW.DevSpark-governed paths is always a command responsibility.
+Writing to DevSpark-governed paths is always a command responsibility.
 
 ---
 
@@ -138,6 +138,6 @@ The skill will produce a draft spec body. Place the draft into SPEC_FILE
 as resolved by the command's artifact placement logic.
 ```
 
-The command retains all BSW.DevSpark lifecycle steps (route classification, branch
+The command retains all DevSpark lifecycle steps (route classification, branch
 creation, multi-app scoping, artifact placement, checklist generation, gate
 enforcement) and delegates only the spec-drafting reasoning to the skill.

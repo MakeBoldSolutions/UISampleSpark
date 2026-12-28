@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/entity-node.schema.json",
-  "title": "BSW.DevSpark Knowledge Entity Node (_entity.yaml)",
+  "$id": "https://dev.makeboldspark.com/schemas/entity-node.schema.json",
+  "title": "DevSpark Knowledge Entity Node (_entity.yaml)",
   "description": "Domain-entity node under .knowledge/entities/<id>/_entity.yaml. Declares the entity's identity, owner, relations to other entities, and any justified coverage overrides for missing layer documents.",
   "type": "object",
   "additionalProperties": false,

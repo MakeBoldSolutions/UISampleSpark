@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/knowledge-node.schema.json",
-  "title": "BSW.DevSpark Current Knowledge Node",
+  "$id": "https://dev.makeboldspark.com/schemas/knowledge-node.schema.json",
+  "title": "DevSpark Current Knowledge Node",
   "type": "object",
   "additionalProperties": false,
   "required": ["id", "type", "title"],
@@ -172,7 +172,7 @@
     },
     {
       "if": { "properties": { "type": { "const": "entity-layer" } }, "required": ["type"] },
-      "then": { "required": ["layer", "source_of_truth", "last_verified"] }
+      "then": { "required": ["layer", "source_of_truth"] }
     },
     {
       "if": { "properties": { "type": { "const": "governance-decision" } }, "required": ["type"] },

@@ -1,13 +1,10 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
-description: Generate a custom checklist for the current feature based on user requirements.
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
+description: For an existing specification, generate a requirements-quality checklist (unit tests for the written requirements). Not used on a work branch.
 handoffs:
-  - label: Implement Project
+  - label: Continue Implementation
     agent: devspark-implement
-    prompt: Start the implementation in phases
-  - label: Run Analysis
-    agent: devspark-analyze
-    prompt: Analyze spec consistency after checklist review
+    prompt: Continue implementation with the checklist findings in mind
 scripts:
   sh: .devspark/scripts/bash/check-prerequisites.sh --json
   ps: .devspark/scripts/powershell/check-prerequisites.ps1 -Json
@@ -41,6 +38,10 @@ $ARGUMENTS
 ```
 
 You **MUST** consider the user input before proceeding (if not empty).
+
+## Work Branch
+
+A checklist tests the writing of an existing specification. On a `NNN-work-*` branch there is no specification, and a checklist is not part of that route: write no `checklists/` file and no `gates/checklist.md`. If the developer names a specific requirements-quality concern, answer it in conversation against `work.md`, the optional `plan.md`, and the current code and tests, then return to `/devspark-implement`.
 
 ## Outline
 
@@ -101,6 +102,9 @@ Load and obey the shared preamble contract core at `/.devspark/templates/command
    - If source docs are large, generate interim summary items instead of embedding raw text
 
 5. **Generate checklist** - Create "Unit Tests for Requirements":
+   - Assess requirement coverage and consistency, not document length or repeated rationale.
+   - Reference the authoritative Spec/Plan statements instead of copying their prose into checklist
+     items. Ask only about a concrete gap, ambiguity, conflict, or untestable criterion.
    - Create `FEATURE_DIR/checklists/` directory if it doesn't exist
    - Create or update `FEATURE_DIR/gates/checklist.md` with a concise checklist gate summary after writing the checklist file
    - Generate unique checklist filename:
@@ -198,9 +202,8 @@ Load and obey the shared preamble contract core at `/.devspark/templates/command
    - Missing definitions: "Is 'visual hierarchy' defined with measurable criteria? [Gap]"
 
    **Content Consolidation**:
-   - Soft cap: If raw candidate items > 40, prioritize by risk/impact
-   - Merge near-duplicates checking the same requirement aspect
-   - If >5 low-impact edge cases, create one item: "Are edge cases X, Y, Z addressed in requirements? [Coverage]"
+   - Merge duplicate items that check the same requirement aspect; keep distinct acceptance behaviors
+     and risks separate. Item count follows the actual gaps, not a target size.
 
    **🚫 ABSOLUTELY PROHIBITED** - These make it an implementation test, not a requirements test:
    - ❌ Any item starting with "Verify", "Test", "Confirm", "Check" + implementation behavior

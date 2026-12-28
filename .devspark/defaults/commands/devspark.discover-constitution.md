@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 description: Analyze existing codebase to discover implicit patterns and conventions, then guide user through crafting a constitution via interactive questioning.
 handoffs:
   - label: Create Constitution
@@ -30,7 +30,7 @@ You **MUST** consider the user input before proceeding (if not empty). User may 
 
 Help brownfield projects reverse-engineer a project constitution by analyzing existing source code patterns, identifying implicit conventions, and guiding the user through interactive questions to formalize principles.
 
-This command is designed for teams adopting BSW.DevSpark on **existing codebases** where principles exist implicitly in the code but have never been documented.
+This command is designed for teams adopting DevSpark on **existing codebases** where principles exist implicitly in the code but have never been documented.
 
 ## Guidelines
 

@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 description: Update an existing pull request description with current branch delta, preserving linked work items and metadata
 handoffs:
   - label: Review Updated PR
@@ -157,7 +157,7 @@ Check for an existing PR template in order:
 1. `.github/pull_request_template.md`
 2. `.github/PULL_REQUEST_TEMPLATE.md`
 3. `.github/PULL_REQUEST_TEMPLATE/*.md` (select the most relevant)
-4. If none found, use the default BSW.DevSpark PR structure
+4. If none found, use the default DevSpark PR structure
 
 ### 6. Rebuild PR Body
 

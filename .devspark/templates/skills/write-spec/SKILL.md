@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 name: write-spec
 description: Draft feature specifications, requirements documents, user stories, acceptance criteria, and validation-ready specs from a feature request. Use this skill when you need to write a spec, define requirements, capture user stories, or produce a structured specification document.
 metadata:
@@ -9,7 +9,7 @@ metadata:
 # write-spec
 
 Draft a structured feature specification from a user's feature request. This
-skill works in any skills-compatible client with or without BSW.DevSpark installed.
+skill works in any skills-compatible client with or without DevSpark installed.
 
 ---
 
@@ -60,7 +60,7 @@ Use the spec template in `references/spec-template.md`.
 6. Write **Requirements** — MUST-level functional requirements as the minimum
    viable set. Do not add requirements the user has not implied.
 7. Write **Success Criteria** — measurable outcomes. Each criterion must be
-   verifiable without BSW.DevSpark installed.
+   verifiable without DevSpark installed.
 8. Add an **Assumptions** section listing anything the spec takes for granted,
    including any context items listed in `skipped_context`.
 9. Add an **Out of Scope** section. Capture anything explicitly not covered by
@@ -103,7 +103,7 @@ provided by the host client). The file must:
 - Contain no implementation details (no language choices, no library versions)
 
 Do not perform branch creation, file moves to governed paths, checklist
-generation, or gate enforcement. Those are BSW.DevSpark-command responsibilities.
+generation, or gate enforcement. Those are DevSpark-command responsibilities.
 
 ---
 

@@ -1,4 +1,4 @@
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Calibrate the PR risk digest against recorded PR review outcomes.
 
 Usage: python pr-risk-calibrate.py [--repo-root DIR] [--reviews-dir DIR] [--base REF]

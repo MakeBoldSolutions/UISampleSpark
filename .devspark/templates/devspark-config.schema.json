@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/devspark-config.schema.json",
-  "title": "BSW.DevSpark Repo Config",
+  "$id": "https://dev.makeboldspark.com/schemas/devspark-config.schema.json",
+  "title": "DevSpark Repo Config",
   "description": "Repository facts and team policy in .devspark.work/devspark.json. See templates/preamble/configuration.md section 7. This schema is separate from the multi-app registry at .devspark.work/devspark.registry.json.",
   "type": "object",
   "additionalProperties": true,
@@ -59,7 +59,18 @@
         "review_on_specify": {
           "type": "boolean",
           "default": true,
-          "description": "When false, /devspark.specify never offers a work-item review."
+          "description": "When false, /devspark-specify never offers a work-item review."
+        }
+      }
+    },
+    "roadmap": {
+      "type": "object",
+      "description": "Optional roadmap settings. A roadmap is never required; absence keeps /devspark-roadmap inert.",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "string",
+          "description": "Roadmap location, relative to the repository root or absolute. Defaults to .devspark.work/roadmap. A location outside the repository is an explicit write authorization for /devspark-roadmap and is never archived by this repository's release."
         }
       }
     },

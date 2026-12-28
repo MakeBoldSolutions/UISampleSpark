@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Draft a new .knowledge/entities/<id>/ (assisted authoring, human-confirmed).
 
 Given explicit source paths and layer names, drafts `_entity.yaml` plus one candidate layer doc

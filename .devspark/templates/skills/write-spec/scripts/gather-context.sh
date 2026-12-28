@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # gather-context.sh — Gather repository context for the write-spec skill.
 # Always exits 0. Always emits valid JSON to stdout.
 # Records anything that could not be gathered in the skipped_context array.

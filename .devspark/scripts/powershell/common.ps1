@@ -1,11 +1,18 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
+#requires -Version 7.0
 # Common PowerShell functions analogous to common.sh
 
+# Starting Git is slow on Windows, so the root is looked up once per location.
+$script:RepoRootCache = @{}
+
 function Get-RepoRoot {
+    $location = (Get-Location).Path
+    if ($script:RepoRootCache[$location]) { return $script:RepoRootCache[$location] }
     try {
         $result = git rev-parse --show-toplevel 2>$null
         if ($LASTEXITCODE -eq 0) {
+            $script:RepoRootCache[$location] = $result
             return $result
         }
     } catch {
@@ -19,7 +26,7 @@ function Get-RepoRoot {
 # Single canonical resolver for build_knowledge_index.py. The framework-managed copy under
 # .devspark/scripts/ always wins when present, so every caller (CI, site-audit, create-pr,
 # get-pr-context, release-context, /devspark-explain) agrees on one implementation. The repo-root
-# copy is used only when .devspark/scripts/ has none -- BSW.DevSpark's own self-hosted repo, where
+# copy is used only when .devspark/scripts/ has none -- DevSpark's own self-hosted repo, where
 # scripts/ IS the canonical source packaged into .devspark/scripts/ for every installed repository.
 function Resolve-KnowledgeEngine {
     param([string]$RepoRoot)
@@ -41,20 +48,17 @@ function Get-DevSparkVersion {
     if (-not $RepoRoot) { $RepoRoot = Get-RepoRoot }
 
     $version = 'unknown'
-    $stamp = Join-Path $RepoRoot '.devspark/BSW.DevSpark.version'
-    $legacy = Join-Path $RepoRoot '.documentation/DEVSPARK_VERSION'
+    $stamp = Join-Path $RepoRoot '.devspark/VERSION'
 
-    foreach ($candidate in @($stamp, $legacy)) {
-        if (-not (Test-Path $candidate)) { continue }
-        foreach ($line in (Get-Content $candidate -ErrorAction SilentlyContinue)) {
+    if (Test-Path $stamp -PathType Leaf) {
+        foreach ($line in (Get-Content $stamp -ErrorAction SilentlyContinue)) {
             if ($line -match '^\s*version:\s*(\S+)') { $version = $Matches[1]; break }
         }
         if ($version -eq 'unknown') {
-            # Legacy stamps may hold a bare semver with no key.
-            $bare = (Get-Content $candidate -Raw -ErrorAction SilentlyContinue)
+            # The canonical stamp also accepts a bare semver with no key.
+            $bare = (Get-Content $stamp -Raw -ErrorAction SilentlyContinue)
             if ($bare -and $bare.Trim() -match '^v?\d+\.\d+\.\d+') { $version = $bare.Trim() }
         }
-        if ($version -ne 'unknown') { break }
     }
 
     $result = [ordered]@{ VERSION = $version }
@@ -80,12 +84,7 @@ function Get-DefaultDocTaxon {
     )
 
     $normalizedPath = $RelativePath -replace '\\', '/'
-    $deprecatedPattern = 'pydantic_agent|AGENT_REGISTRY|REPO_MODE_AGENTS|data_field|function_name|display_card_id'
-
-    if (
-        $normalizedPath -match '^docs/' -or
-        ($normalizedPath -match '^\.documentation/' -and $Content -match $deprecatedPattern)
-    ) {
+    if ($normalizedPath -match '^docs/') {
         return 'STALE_REFERENCE'
     }
 
@@ -106,7 +105,6 @@ function Get-DefaultDocTaxon {
         '^\.knowledge/reference/' { return 'REFERENCE_DATA' }
         '^\.devspark\.work/(templates|commands)/' { return 'ENGINEERING_PATTERN' }
         '^\.devspark\.work/scripts/' { return 'OPERATIONS_RUNBOOK' }
-        '^\.documentation/' { return 'AUTHORITATIVE_REFERENCE' }
         default { return 'AUTHORITATIVE_REFERENCE' }
     }
 }
@@ -356,6 +354,10 @@ function Find-FeatureDirByPrefix {
         return (Join-Path $specsDir $BranchName)
     }
 
+    if ($BranchName -match '^\d{3}-work-') {
+        return (Join-Path $specsDir $BranchName)
+    }
+
     #  (type-aware routing): a NNN-fix-<slug> branch is a quickfix, whose
     # record lives under .devspark.work/quickfixes/, not specs/. Resolve there so
     # FEATURE_DIR-based consumers (create-pr, next-context) do not misroute.
@@ -393,7 +395,9 @@ function Get-FeaturePathsEnv {
     # Quickfix routes resolve FEATURE_DIR to .devspark.work/quickfixes/, but the
     # record file is named after the branch (e.g. 042-fix-null-guard.md), not spec.md.
     $quickfixesDir = Join-Path $repoRoot '.devspark.work/quickfixes'
-    if ($featureDir -eq $quickfixesDir) {
+    if ($currentBranch -match '^\d{3}-work-') {
+        $featureSpec = Join-Path $featureDir 'work.md'
+    } elseif ($featureDir -eq $quickfixesDir) {
         $featureSpec = Join-Path $featureDir "$currentBranch.md"
     } else {
         $featureSpec = Join-Path $featureDir 'spec.md'
@@ -671,9 +675,9 @@ function Get-AzdoRepoContext {
         try {
             $u = git remote get-url origin 2>$null
             if ($u -match 'dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/\s]+?)(\.git)?$') {
-                if (-not $org) { $org = $matches[1] }
-                if (-not $project) { $project = $matches[2] }
-                if (-not $repo) { $repo = $matches[3] }
+                if (-not $org) { $org = [Uri]::UnescapeDataString($matches[1]) }
+                if (-not $project) { $project = [Uri]::UnescapeDataString($matches[2]) }
+                if (-not $repo) { $repo = [Uri]::UnescapeDataString($matches[3]) }
             }
         } catch { }
     }
@@ -694,6 +698,8 @@ function Get-DevSparkProperty {
 # work_tracking block, top-level config, then the origin remote for repository identity only.
 # Area, iteration, type and tags are never inferred from the remote. Each resolved value
 # carries the step that produced it so a write can display where its inputs came from.
+# Uses a single-pass in-memory parse of devspark.json via Get-DevSparkConfig, keeping
+# parity with the single-pass JSON extraction in common.sh.
 function Get-WorkTrackingContext {
     param(
         [string]$Organization = '',
@@ -722,9 +728,9 @@ function Get-WorkTrackingContext {
         try {
             $u = git remote get-url origin 2>$null
             if ($u -match 'dev\.azure\.com/([^/]+)/([^/]+)/_git/([^/\s]+?)(\.git)?$') {
-                if (-not $org) { $org = $matches[1]; $sources['organization'] = 'origin_remote' }
-                if (-not $proj) { $proj = $matches[2]; $sources['project'] = 'origin_remote' }
-                if (-not $repo) { $repo = $matches[3]; $sources['repository'] = 'origin_remote' }
+                if (-not $org) { $org = [Uri]::UnescapeDataString($matches[1]); $sources['organization'] = 'origin_remote' }
+                if (-not $proj) { $proj = [Uri]::UnescapeDataString($matches[2]); $sources['project'] = 'origin_remote' }
+                if (-not $repo) { $repo = [Uri]::UnescapeDataString($matches[3]); $sources['repository'] = 'origin_remote' }
             }
         } catch { }
     }
@@ -1015,7 +1021,7 @@ function Write-ScopeReport {
 
     $repoRoot = Get-RepoRoot
 
-    Write-Output "## BSW.DevSpark Scope Report"
+    Write-Output "## DevSpark Scope Report"
     Write-Output ""
     Write-Output "**Scope type**: $($Scope.Scope)"
     Write-Output "**Documentation root**: $($Scope.DocRoot)"
@@ -1038,7 +1044,7 @@ function Write-ScopeReport {
 function Write-ScopeSummary {
     param([PSCustomObject]$Scope)
 
-    Write-Output "--- BSW.DevSpark Scope ---"
+    Write-Output "--- DevSpark Scope ---"
     Write-Output "scope: $($Scope.Scope)"
     Write-Output "doc-root: $($Scope.DocRoot)"
     if ($Scope.AppId) {
@@ -1105,7 +1111,7 @@ function Get-FeaturePathsAppAware {
     $currentBranch = Get-CurrentBranch
     $hasGit = Test-HasGit
 
-    $docRoot = if ($Scope -and $Scope.DocRoot) { $Scope.DocRoot } else { Join-Path $repoRoot '.documentation' }
+    $docRoot = if ($Scope -and $Scope.DocRoot) { $Scope.DocRoot } else { Join-Path $repoRoot '.devspark.work' }
     $specsDir = Join-Path $docRoot 'specs'
     $featureDir = Join-Path $specsDir $currentBranch
 

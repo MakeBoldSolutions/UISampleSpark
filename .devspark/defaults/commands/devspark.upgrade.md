@@ -1,6 +1,6 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
-description: Check the installed BSW.DevSpark version, identify stale framework files, and guide a safe upgrade to the latest release
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
+description: Check the installed DevSpark version, identify stale framework files, and guide a safe upgrade to the latest release
 ---
 
 <!-- markdownlint-disable MD040 -->
@@ -22,10 +22,10 @@ You **MUST** consider the user input before proceeding (if not empty). Supported
 
 ## Overview
 
-This command checks whether the consumer project's installed BSW.DevSpark matches the
+This command checks whether the consumer project's installed DevSpark matches the
 latest available version and guides you through a safe upgrade. It:
 
-1. Reads `.devspark/BSW.DevSpark.version` to find the installed version (fallback: legacy `.documentation/DEVSPARK_VERSION`)
+1. Reads `.devspark/VERSION` to find the installed version
 2. Detects the latest version from `CHANGELOG.md` or `pyproject.toml`
 3. Classifies files across the four roots by ownership
 4. Identifies stale or missing framework files
@@ -35,7 +35,7 @@ latest available version and guides you through a safe upgrade. It:
 
 ### Execution
 
-Run the canonical BSW.DevSpark install/upgrade/migration guide directly from your AI agent —
+Run the canonical DevSpark install/upgrade/migration guide directly from your AI agent —
 the agent-specific guide under `quickstart/`. This guide is the manifest-driven source of
 truth for install and upgrade. It refreshes `.devspark/`, preserves `.devspark.work/`,
 `.knowledge/`, and `.archive/`, and explicitly migrates legacy layouts to the four-root
@@ -47,10 +47,10 @@ model when required. This is the only supported install/upgrade path.
 
 ### 1. Read Installed Version
 
-Check for `.devspark/BSW.DevSpark.version` first:
+Check for `.devspark/VERSION` first:
 
 ```text
-.devspark/BSW.DevSpark.version
+.devspark/VERSION
 ```
 
 Expected format (preferred key-value):
@@ -62,7 +62,7 @@ method: <install-method>
 migrated-from: <source>
 ```
 
-Legacy fallback format (still supported):
+Alternate format in the same stamp (also supported):
 
 ```
 <version>
@@ -72,8 +72,7 @@ agent: <agent-key>
 
 **If the file is missing:**
 
-- Check legacy `.documentation/DEVSPARK_VERSION`
-- If both are missing, report: `VERSION stamp not found — version unknown`
+- Report: `VERSION stamp not found — version unknown`
 - Proceed to Step 2 to determine what version is actually present
 
 **If the file exists**, extract:
@@ -84,7 +83,7 @@ agent: <agent-key>
 
 ### 2. Detect Latest Available Version
 
-Read `CHANGELOG.md` at the repo root (or `.documentation/CHANGELOG.md`):
+Read `CHANGELOG.md` at the repo root:
 
 - Find the most recent `## [X.Y.Z]` heading
 - That is `LATEST_VERSION`
@@ -116,13 +115,13 @@ touched). Use this classification:
 
 #### Command Resolution Order
 
-BSW.DevSpark uses a **3-tier override system** for command prompts. When an AI agent
+DevSpark uses a **3-tier override system** for command prompts. When an AI agent
 runs a `/devspark-*` command, it resolves the prompt in this order (first match wins):
 
 ```text
 1. .devspark.work/{git-user}/commands/   ← Per-user overrides (via /devspark-personalize)
 2. .devspark.work/commands/              ← Team customizations (yours to edit freely)
-3. .devspark/defaults/commands/     ← Stock BSW.DevSpark prompts (upgrade overwrites ONLY this)
+3. .devspark/defaults/commands/     ← Stock DevSpark prompts (upgrade overwrites ONLY this)
 ```
 
 **Key principle: upgrades NEVER touch `.devspark.work/commands/`.** They only write
@@ -140,8 +139,8 @@ These are written to `.devspark/` and should match the latest version:
 - `.devspark/templates/` — stock helper templates
 - `.devspark/templates/skills/` — portable Agent Skill packages (SKILL.md + scripts + references) consumed by commands such as `/devspark-specify`
 - `.devspark/scripts/bash/*.sh` and `.devspark/scripts/powershell/*.ps1` — both sets always present
-- `.devspark/BSW.DevSpark.version`
-- Command entry points, one per stock command:
+- `.devspark/VERSION`
+- Command entry points, one per stock command (an entry point for a project command belongs to the team; see Project Commands below):
   - `.github/skills/devspark-<cmd>/SKILL.md` (GitHub Copilot: the manifest category `skill`)
   - `.claude/commands/devspark-*.md`
   - `.cursor/commands/devspark-*.md`
@@ -190,7 +189,7 @@ Check for signs that the install needs updating:
 
 | Check | Issue | Severity |
 |-------|-------|----------|
-| `.devspark/BSW.DevSpark.version` absent (and legacy stamp absent) | No version stamp | HIGH |
+| `.devspark/VERSION` absent (and legacy stamp absent) | No version stamp | HIGH |
 | VERSION stamp present but older than `LATEST_VERSION` | Out of date | MEDIUM |
 | Old `devspark.*-old.md` command files in agent folder | Leftover duplicates | LOW |
 
@@ -198,20 +197,32 @@ Report findings before proceeding.
 
 Also check for `.devspark.work/commands/` overrides that shadow commands with structural contract changes, especially `/devspark-specify`, `/devspark-plan`, `/devspark-tasks`, `/devspark-implement`, and `/devspark-create-pr`. Warn the user explicitly when an override may mask a stock routing, frontmatter, or lifecycle change and recommend a manual diff/merge.
 
+#### Project Commands
+
+A **project command** is a prompt the team added at `.devspark.work/commands/devspark.<name>.md` whose `<name>` is not a stock command. A **stock command** is one the manifest `install` array lists with category `command`. Do not judge this by the files in `.devspark/defaults/commands/`: a retired prompt stays there until the quickstart's Step 9.5 prune.
+
+Before step 7a writes anything, note the command names in `.devspark/defaults/commands/`. After it, follow the **Project Commands** section of the agent's quickstart, which creates missing entry points. In short:
+
+- Create or refresh each project command's entry point in the agent's generated form. If the existing one is not in that form, the team wrote or edited it: leave it unchanged.
+- Report and skip a prompt with no `description` in its frontmatter.
+- Create nothing for a prompt that exists only in `.devspark.work/{git-user}/commands/`, but keep an entry point it already has.
+- Report a **name clash** when a stock command new in this release has the same name as a team or personal prompt: the prompt still wins, so it hides the new stock command.
+- Report a prompt as **formerly stock** when this release no longer ships its stock command. It now runs as a project command; the team decides whether to keep it.
+
+List project commands on their own. With `--dry-run`, report what would be created and change nothing.
+
 #### Orphaned overrides (stale overrides of removed/renamed stock files)
 
-After refreshing `.devspark/`, check every override for a stock default that no longer exists. An override is **orphaned** when the stock file it was meant to shadow was renamed or removed upstream — the override now shadows nothing (or a stale contract) and is a silent staleness trap.
+After refreshing `.devspark/`, check every script override for a stock default that no longer exists. An override is **orphaned** when the stock file it was meant to shadow was renamed or removed upstream — the override now shadows nothing (or a stale contract) and is a silent staleness trap.
 
-Check both override surfaces, across **both** script types:
+Check **both** script types:
 
 | Override | Stock default it must map to |
 |----------|------------------------------|
-| `.devspark.work/commands/devspark.<name>.md` | `.devspark/defaults/commands/devspark.<name>.md` |
-| `.devspark.work/{git-user}/commands/devspark.<name>.md` | `.devspark/defaults/commands/devspark.<name>.md` |
 | `.devspark.work/scripts/bash/<name>.sh` | `.devspark/scripts/bash/<name>.sh` |
 | `.devspark.work/scripts/powershell/<name>.ps1` | `.devspark/scripts/powershell/<name>.ps1` |
 
-Only `devspark.*.md` command override files mirror a stock command — a team's genuinely custom command is not orphaned. For scripts, list any override whose stock counterpart is absent so the team can confirm whether it is an intentional custom script or a stale fork.
+A command prompt with no stock default is a project command, not orphaned: report it under Project Commands, with no advice to delete it. For scripts, list any override whose stock counterpart is absent so the team can confirm whether it is an intentional custom script or a stale fork.
 
 Report each orphan and recommend one of: delete it if obsolete, or rename/re-point it to the current stock file. **Never auto-delete anything under `.knowledge/` or `.archive/`** — this is advisory only.
 
@@ -223,7 +234,6 @@ A raw line-diff cannot tell an intentionally customized override from one that w
 |-----------------------------|---------------|
 | `SPECIFY_FEATURE` | Pre-DevSpark Spec Kit env var; stock standardized on `DEVSPARK_FEATURE` |
 | `.specify/` path reference | Legacy layout; stock uses the four-root model |
-| `.documentation/defaults/commands` path | Pre-separation stock path; stock now uses `.devspark/defaults/commands/` |
 
 Any hit means the override was copied from an old stock file. Recommend diffing it against the current `.devspark/` stock file and rebuilding the override on top of current stock. This is the class of rot that caused a stale `create-new-feature` override to crash in the field.
 
@@ -247,7 +257,7 @@ Either way, confirm no CI workflow or project script in the repository still inv
 After refreshing `.devspark/`, cross-check every stock command in `.devspark/defaults/commands/devspark.*.md` against the agent's entry points (for Copilot `.github/skills/devspark-<cmd>/SKILL.md`; for other agents `devspark-<cmd>.<ext>` in the agent's commands directory). Report:
 
 - **Missing entry points** — a stock command was added upstream but has no entry point yet, so it is not invokable. Re-run entry point generation (Step 7 of the quickstart) to create it.
-- **Orphan entry points** — a generated entry point exists for a command that no longer ships in stock (removed/renamed). The retirement procedure below handles it.
+- **Orphan entry points** — a generated entry point exists for a `<name>` with no stock command (removed/renamed) and no prompt in `.devspark.work/commands/` or any `.devspark.work/{git-user}/commands/`. The retirement procedure below handles it.
 
 #### Missing `devspark.user.json` gitignore exclusion
 
@@ -287,7 +297,7 @@ For every command prompt that delegates to a skill (currently `/devspark-specify
 
 #### 7a. Update stock defaults
 
-Write the latest BSW.DevSpark prompt templates to `.devspark/defaults/commands/`
+Write the latest DevSpark prompt templates to `.devspark/defaults/commands/`
 and **both** script sets to `.devspark/scripts/bash/` and `.devspark/scripts/powershell/`.
 Always sync both sets regardless of the current OS — a repo is shared across macOS,
 Linux, and Windows, so both sets must be present at all times.
@@ -307,7 +317,7 @@ completely. At minimum the following must land:
 
 These directories are framework-owned and safe to overwrite completely.
 
-Replay the remaining manifest entries from the quickstart's Step 4 as well. Entries of category `skill` (the command skills, destined for `.github/skills/devspark-<cmd>/SKILL.md`) are installed only for GitHub Copilot; every other agent skips them and receives `devspark-<cmd>.<ext>` entry points instead.
+Replay the remaining manifest entries from the quickstart's Step 4 as well. Entries of category `skill` (the command skills, destined for `.github/skills/devspark-<cmd>/SKILL.md`) are installed only for GitHub Copilot; every other agent skips them and receives `devspark-<cmd>.<ext>` entry points instead. Then create the entry points for Project Commands (see step 5).
 
 **Important**: Do NOT write to `.devspark.work/commands/` or `.devspark.work/scripts/`.
 Those directories belong to the team. Only `.devspark/defaults/commands/` and
@@ -362,7 +372,7 @@ For each stock command `<cmd>`, examine only the agent's 8.x file names:
 Also report:
 
 - **Conflicts** — a path the 9.0 install needs (such as `.github/skills/devspark-<cmd>/SKILL.md`) that holds foreign content: an existing foreign skill folder or entry point file is never overwritten; report it for a human to rename or remove.
-- **Orphans** — a generated 9.0 entry point (a `devspark-<name>` skill folder marked as generated, or a `devspark-<name>.<ext>` file) whose `<name>` has no stock command; list it for deletion.
+- **Orphans** — a generated 9.0 entry point (a `devspark-<name>` skill folder marked as generated, or a `devspark-<name>.<ext>` file whose body is exactly the generated form) whose `<name>` has no stock command and no prompt `devspark.<name>.md` in `.devspark.work/commands/` or any `.devspark.work/{git-user}/commands/`; list it for deletion.
 
 For GitHub Copilot, also prune `chat.promptFilesRecommendations` in `.vscode/settings.json`: remove only the managed entries (the keys `devspark.<cmd>` for stock commands) and leave user-added entries, other settings and comments as they are.
 
@@ -380,7 +390,7 @@ The quarantine only adds new files. This procedure never touches, modifies, dele
 
 After the upgrade completes:
 
-1. **Read `.devspark/BSW.DevSpark.version` again** — confirm version updated
+1. **Read `.devspark/VERSION` again** — confirm version updated
 2. **Verify `.devspark/defaults/commands/` has latest prompts**
 3. **Confirm `.devspark.work/commands/` is untouched** — team customizations preserved
 4. **Confirm `constitution.md` is intact** (never touched by upgrades)
@@ -396,6 +406,7 @@ Post-Upgrade Verification
   stock scripts/ps   : updated (16 scripts)
   stock skills/      : updated (write-spec + contracts)
   team scripts/      : unchanged (overrides preserved)
+  project commands   : 2 entry points present (1 created)
   constitution.md    : untouched (never modified by upgrades)
 ```
 
@@ -404,7 +415,7 @@ Post-Upgrade Verification
 #### Upgrade performed
 
 ```
-BSW.DevSpark Upgrade Summary
+DevSpark Upgrade Summary
   Previous Version : <INSTALLED_VERSION>
   New Version      : <LATEST_VERSION>
   Install Method   : <INSTALL_METHOD>
@@ -428,7 +439,7 @@ Next steps:
 #### Already up to date
 
 ```
-BSW.DevSpark is up to date.
+DevSpark is up to date.
   Version : <INSTALLED_VERSION>
   Method  : <INSTALL_METHOD>
   Date    : <INSTALL_DATE>
@@ -472,10 +483,9 @@ produce only the plan — never modify files.
 
 ### Version Stamp is Authoritative
 
-`.devspark/BSW.DevSpark.version` is the primary source of truth for the installed version in a
-consumer project. Legacy `.documentation/DEVSPARK_VERSION` may appear in older
-installs and should be read only as a fallback. After any successful upgrade,
-verify `.devspark/BSW.DevSpark.version` was updated. If the stamp is absent after an upgrade,
+`.devspark/VERSION` is the sole source of truth for the installed version in a
+consumer project. If it is missing, report the version as unknown. After any successful upgrade,
+verify `.devspark/VERSION` was updated. If the stamp is absent after an upgrade,
 warn the user and suggest re-running this command.
 
 ### Constitution is Never Touched

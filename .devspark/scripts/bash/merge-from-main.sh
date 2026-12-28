@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Helper script for /devspark.merge-from-main
 # Default: fetch <remote>/<base> and merge it into the current branch.
 # --continue: verify conflict resolution, stage resolved paths, and commit the merge.
@@ -77,18 +77,18 @@ complete_run() {
         $PUSHED && printf 'PUSHED: true\n'
         if [[ ${#CONFLICTS[@]} -gt 0 ]]; then
             printf 'CONFLICTS:\n'
-            for entry in "${CONFLICTS[@]}"; do
+            for entry in ${CONFLICTS[@]+"${CONFLICTS[@]}"}; do
                 IFS=$'\t' read -r state path hunks <<< "$entry"
                 if [[ -n "$hunks" ]]; then printf '  %s %s %s\n' "$state" "$path" "$hunks"; else printf '  %s %s\n' "$state" "$path"; fi
             done
         fi
         if [[ ${#MARKERS[@]} -gt 0 ]]; then
             printf 'MARKERS_REMAIN:\n'
-            printf '  %s\n' "${MARKERS[@]}"
+            printf '  %s\n' ${MARKERS[@]+"${MARKERS[@]}"}
         fi
         if [[ ${#DIRTY[@]} -gt 0 ]]; then
             printf 'DIRTY:\n'
-            printf '  %s\n' "${DIRTY[@]}"
+            printf '  %s\n' ${DIRTY[@]+"${DIRTY[@]}"}
         fi
         [[ -n "$MESSAGE" ]] && printf 'MESSAGE: %s\n' "$MESSAGE"
     fi
@@ -140,6 +140,9 @@ if [[ "$MODE" == "abort" ]]; then
     out="$(git merge --abort 2>&1)" || complete_run error 1 "$out"
     complete_run aborted 0
 fi
+if [[ "$BRANCH" == release/* || "$BRANCH" =~ ^[0-9]+-hotfix- || "$BASE" == release/* || "$BASE" =~ ^[0-9]+-hotfix- ]]; then
+    complete_run blocked 2 "never merge main into a release/hotfix or merge a release back; use /devspark-cherry-pick"
+fi
 
 if [[ "$MODE" == "continue" ]]; then
     merge_in_progress || complete_run blocked 2 "no merge in progress; nothing to continue"
@@ -149,7 +152,7 @@ if [[ "$MODE" == "continue" ]]; then
     while IFS= read -r p; do [[ -n "$p" ]] && CANDIDATES+=("$p"); done < <({ unmerged_paths; git diff --name-only HEAD 2>/dev/null; } | sort -u)
     if [[ ${#CANDIDATES[@]} -gt 0 ]]; then
         while IFS= read -r m; do [[ -n "$m" ]] && MARKERS+=("$m"); done \
-            < <(git grep -n -I -E '^(<<<<<<<|>>>>>>>)( |$)' -- "${CANDIDATES[@]}" 2>/dev/null)
+            < <(git grep -n -I -E '^(<<<<<<<|>>>>>>>)( |$)' -- ${CANDIDATES[@]+"${CANDIDATES[@]}"} 2>/dev/null)
     fi
     if [[ ${#MARKERS[@]} -gt 0 ]]; then
         collect_conflicts

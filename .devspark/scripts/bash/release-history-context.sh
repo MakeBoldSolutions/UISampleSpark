@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Compatibility adapter: v4 release history is the durable Git delta.
 set -euo pipefail
 
@@ -12,4 +12,4 @@ while [[ $# -gt 0 ]]; do
     *) args+=("$1"); shift ;;
   esac
 done
-exec python3 "$SCRIPT_DIR/../release-context.py" "${args[@]}"
+exec python3 "$SCRIPT_DIR/../release-context.py" ${args[@]+"${args[@]}"}

@@ -1,4 +1,4 @@
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 ````markdown
 ---
@@ -119,14 +119,13 @@ Run `{SCRIPT}` and parse its JSON output. Expected top-level fields:
 
 - `REPO_ROOT` — resolved repository root.
 - `SCOPE` — `{"type": "repository"|"entity"|"path", "value": ...}`.
-- `FINDINGS` — a flat list of findings (back-compat: `SCOPED_FINDINGS` plus `GLOBAL_FINDINGS` when
+- `FINDINGS` — a flat list of the findings for the resolved scope (plus the repository-wide ones when
   `--include-global` is passed), each conforming to the shared schema (`finding_id`, `category`,
   `severity`, `confidence`, `subject`, `summary`, `evidence`, `recommendation`,
   `changes_authoritative_truth`, `source`).
-- `SCOPED_FINDINGS` — findings attributable to the resolved scope.
 - `GLOBAL_FINDINGS` — repository-wide findings (e.g. `knowledge-gap`, `entity-candidate`) that
-  cannot be attributed to a single `entity` scope; only populated for `entity` scopes, and only
-  included in `FINDINGS` when `--include-global` is passed.
+  cannot be attributed to a single `entity` scope; only populated for `entity` scopes, and empty
+  when `--include-global` has merged them into `FINDINGS`.
 - `SUMMARY` — `{"total_findings": N, "by_category": {category: count, ...},
   "entity_unscopable_categories": [...]}`.
 

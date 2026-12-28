@@ -1,6 +1,6 @@
 # Future Work Plan Template
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 A Future Work Plan preserves a real discovery that was intentionally removed from the current spec's scope. It is written by the remediation step (`scripts/judge.py future-work --write`), never by Judge itself, and lives under `.devspark.work/intake/` beside other pre-spec material.
 

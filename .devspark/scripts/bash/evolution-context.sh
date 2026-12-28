@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Constitution evolution context gathering script
 # Analyzes PR reviews and audits to propose constitution amendments
 
@@ -73,6 +73,34 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
+# Under pipefail a pipeline fails when ls or grep matches nothing, even though its last command has
+# already printed a valid empty result. A `|| echo 0` fallback would then print a second value and
+# corrupt the JSON, so these helpers ignore the status and default only an empty result.
+lines_to_json() {
+    local out
+    out=$(jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null) || true
+    printf '%s' "${out:-[]}"
+}
+
+count_files() {
+    find "$1" -maxdepth 1 -type f -name "$2" | wc -l | tr -d ' '
+}
+
+# Names of the files in directory $1 matching $2, newest first, at most $3, without suffix $4.
+list_names() {
+    local dir="$1" pattern="$2" limit="$3" suffix="$4" name
+    { ls -t "$dir" 2>/dev/null || true; } | while IFS= read -r name; do
+        # shellcheck disable=SC2254 # $pattern is a glob on purpose
+        case "$name" in
+            $pattern) printf '%s\n' "${name%"$suffix"}" ;;
+        esac
+    done | sed -n "1,${limit}p"
+}
+
+count_matches() {
+    { grep -h -o "$1" "$PR_REVIEW_DIR"/*.md 2>/dev/null || true; } | wc -l | tr -d ' '
+}
+
 # Get repository context
 REPO_ROOT=$(get_repo_root)
 CONSTITUTION_PATH="$REPO_ROOT/.knowledge/governance/constitution.md"
@@ -91,37 +119,29 @@ fi
 # Extract constitution principles
 CONSTITUTION_PRINCIPLES='[]'
 if [[ -f "$CONSTITUTION_PATH" ]]; then
-    CONSTITUTION_PRINCIPLES=$(grep -E '^###\s+' "$CONSTITUTION_PATH" 2>/dev/null | \
-        sed 's/^###\s*//' | \
-        jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo '[]')
+    CONSTITUTION_PRINCIPLES=$(sed -nE 's/^###[[:space:]]+//p' "$CONSTITUTION_PATH" | tr -d '\r' | lines_to_json)
 fi
 
 # List PR reviews
 PR_REVIEWS='[]'
 PR_REVIEW_COUNT=0
 if [[ -d "$PR_REVIEW_DIR" ]]; then
-    PR_REVIEWS=$(ls "$PR_REVIEW_DIR"/pr-*.md 2>/dev/null | head -20 | while read -r f; do
-        basename "$f" .md
-    done | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo '[]')
-    PR_REVIEW_COUNT=$(ls "$PR_REVIEW_DIR"/pr-*.md 2>/dev/null | wc -l | tr -d ' ' || echo "0")
+    PR_REVIEWS=$(list_names "$PR_REVIEW_DIR" 'pr-*.md' 20 .md | lines_to_json)
+    PR_REVIEW_COUNT=$(count_files "$PR_REVIEW_DIR" 'pr-*.md')
 fi
 
 # List audit reports
 AUDIT_REPORTS='[]'
 AUDIT_COUNT=0
 if [[ -d "$AUDIT_DIR" ]]; then
-    AUDIT_REPORTS=$(ls "$AUDIT_DIR"/*_results.md 2>/dev/null | head -10 | while read -r f; do
-        basename "$f"
-    done | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo '[]')
-    AUDIT_COUNT=$(ls "$AUDIT_DIR"/*_results.md 2>/dev/null | wc -l | tr -d ' ' || echo "0")
+    AUDIT_REPORTS=$(list_names "$AUDIT_DIR" '*_results.md' 10 "" | lines_to_json)
+    AUDIT_COUNT=$(count_files "$AUDIT_DIR" '*_results.md')
 fi
 
 # List existing proposals
 PROPOSALS='[]'
 if [[ -d "$PROPOSALS_DIR" ]]; then
-    PROPOSALS=$(ls "$PROPOSALS_DIR"/CAP-*.md 2>/dev/null | while read -r f; do
-        basename "$f" .md
-    done | jq -R -s 'split("\n") | map(select(. != ""))' 2>/dev/null || echo '[]')
+    PROPOSALS=$(list_names "$PROPOSALS_DIR" 'CAP-*.md' 1000 .md | lines_to_json)
 fi
 
 # Calculate next proposal ID (CAP-YYYY-NNN format)
@@ -143,17 +163,16 @@ HIGH_COUNT=0
 
 if [[ -d "$PR_REVIEW_DIR" ]]; then
     # Count severity levels across all reviews
-    CRITICAL_COUNT=$(grep -h "CRITICAL" "$PR_REVIEW_DIR"/*.md 2>/dev/null | wc -l | tr -d ' ' || echo "0")
-    HIGH_COUNT=$(grep -h "HIGH" "$PR_REVIEW_DIR"/*.md 2>/dev/null | wc -l | tr -d ' ' || echo "0")
+    CRITICAL_COUNT=$(count_matches "CRITICAL")
+    HIGH_COUNT=$(count_matches "HIGH")
 
     # Extract principle violations (simplified pattern matching)
-    PATTERN_SUMMARY=$(grep -h -E '^\| [A-Z]' "$PR_REVIEW_DIR"/*.md 2>/dev/null | \
-        grep -Ev "Principle|Status|--" | \
+    PATTERN_SUMMARY=$({ grep -h -E '^\| [A-Z]' "$PR_REVIEW_DIR"/*.md 2>/dev/null || true; } | \
+        { grep -Ev "Principle|Status|--" || true; } | \
         cut -d'|' -f2 | \
         sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | \
-        sort | uniq -c | sort -rn | head -10 | \
-        awk '{print "{\"principle\": \"" $2 "\", \"count\": " $1 "}"}' | \
-        jq -s '.' 2>/dev/null || echo '[]')
+        sort | uniq -c | sort -rn | sed -n '1,10p' | \
+        jq -R -s 'split("\n") | map(select(. != "") | capture("^ *(?<count>[0-9]+) (?<principle>.*)$") | {principle: .principle, count: (.count | tonumber)})')
 fi
 
 # Get timestamp
@@ -184,7 +203,7 @@ if [[ "$JSON_MODE" == true ]]; then
   "CAP_ID": "$CAP_ID",
   "FROM_PR": "$FROM_PR",
   "FROM_AUDIT": "$FROM_AUDIT",
-  "SUGGESTION": $(echo "$SUGGESTION" | jq -R -s '.'),
+  "SUGGESTION": $(printf '%s' "$SUGGESTION" | jq -R -s '.'),
   "TIMESTAMP": "$TIMESTAMP"
 }
 EOF

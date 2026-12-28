@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 """Shared finding schema for `.knowledge` diagnostics (7.6 Knowledge Discovery & Integrity).
 
 One repository should have one interpretation of current knowledge. Every command that reports a
@@ -17,7 +17,6 @@ from typing import Any
 
 CATEGORIES = {
     "engine-divergence",
-    "generated-artifact-drift",
     "taxonomy-mismatch",
     "missing-mapping",
     "broad-mapping",
@@ -127,7 +126,6 @@ def validate_finding(finding: dict[str, Any]) -> list[str]:
 # Hard structural failures block CI; everything else is advisory (never a mandatory build gate).
 HARD_FAILURE_CATEGORIES = {
     "engine-divergence",
-    "generated-artifact-drift",
     "dangling-reference",
     "unreachable-knowledge-root",
     "missing-mapping",

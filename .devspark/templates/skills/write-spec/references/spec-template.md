@@ -1,6 +1,6 @@
 # Spec Template Reference
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 Use this template as the structural guide when drafting a `spec.md` with the
 `write-spec` skill.
@@ -95,7 +95,7 @@ Measurable outcomes keyed to user stories:
 - **SC-002**: <Measurable outcome for US2>
 ```
 
-Each criterion must be verifiable without BSW.DevSpark.
+Each criterion must be verifiable without DevSpark.
 
 ### 7. Assumptions
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 set -euo pipefail
 
 SCRIPT_DIR=$(CDPATH="" cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -61,4 +61,4 @@ arguments=("$SCRIPT_DIR/../build_knowledge_index.py" --repo-root "$repo_root")
 [[ "$write" == false ]] || arguments+=(--write)
 [[ "$currency_report" == false ]] || arguments+=(--currency-report)
 [[ -z "$currency_days" ]] || arguments+=(--currency-days "$currency_days")
-python3 "${arguments[@]}"
+python3 ${arguments[@]+"${arguments[@]}"}

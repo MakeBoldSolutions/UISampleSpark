@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/taxonomy-registry.schema.json",
-  "title": "BSW.DevSpark Taxonomy Registry",
+  "$id": "https://dev.makeboldspark.com/schemas/taxonomy-registry.schema.json",
+  "title": "DevSpark Taxonomy Registry",
   "type": "object",
   "additionalProperties": false,
   "required": ["mappings"],

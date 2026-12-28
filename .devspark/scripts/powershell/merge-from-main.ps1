@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 #requires -Version 7.0
 # Helper script for /devspark.merge-from-main
 # Default: fetch <Remote>/<Base> and merge it into the current branch.
@@ -123,6 +123,10 @@ if ($Abort) {
     $abortRun = Invoke-Git merge --abort
     if ($abortRun.Code -ne 0) { Complete-Run 'error' 1 ($abortRun.Output -join ' ') }
     Complete-Run 'aborted' 0
+}
+
+if ($result.branch -match '^(release/|\d+-hotfix-)' -or $Base -match '^(release/|\d+-hotfix-)') {
+    Complete-Run 'blocked' 2 'never merge main into a release/hotfix or merge a release back; use /devspark-cherry-pick'
 }
 
 if ($Continue) {

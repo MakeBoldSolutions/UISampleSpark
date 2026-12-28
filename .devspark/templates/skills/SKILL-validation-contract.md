@@ -1,10 +1,10 @@
 # SKILL Validation Contract
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 This document defines the rules that every `SKILL.md` and skill folder under
 `templates/skills/` must satisfy. Rules are layered: upstream Agent Skills rules
-first, then BSW.DevSpark addendum rules.
+first, then DevSpark addendum rules.
 
 Source standard: <https://agentskills.io/specification>
 Reviewed: 2026-05-19
@@ -33,14 +33,14 @@ to every skill package regardless of host.
 
 ---
 
-## BSW.DevSpark Addendum Rules
+## DevSpark Addendum Rules
 
-These rules apply to all BSW.DevSpark-managed skills. They supplement, not replace,
+These rules apply to all DevSpark-managed skills. They supplement, not replace,
 the upstream rules.
 
 ### Required Additions
 
-- `metadata.version`: Required for every BSW.DevSpark skill. Must be a quoted
+- `metadata.version`: Required for every DevSpark skill. Must be a quoted
   semantic-version string in `MAJOR.MINOR.PATCH` format (e.g., `"0.1.0"`).
   Partial semver strings (e.g., `"1.0"` missing patch) are rejected.
   Unquoted values (e.g., `1.0` parsed as a float) are rejected.
@@ -49,7 +49,7 @@ the upstream rules.
 
 ### Prohibited Frontmatter Keys
 
-The following keys are BSW.DevSpark command-prompt keys. They must not appear in
+The following keys are DevSpark command-prompt keys. They must not appear in
 `SKILL.md` frontmatter. Their presence signals a portability violation:
 
 - `handoffs`
@@ -67,8 +67,8 @@ The following keys are BSW.DevSpark command-prompt keys. They must not appear in
   does not block on warnings.
 - Longer material must be moved into `references/` and linked with relative
   paths from the skill root.
-- The body must not contain any of the following BSW.DevSpark-specific strings.
-  Their presence indicates BSW.DevSpark lifecycle behavior leaked into a portable
+- The body must not contain any of the following DevSpark-specific strings.
+  Their presence indicates DevSpark lifecycle behavior leaked into a portable
   skill:
   - `.devspark/`
   - `{SCRIPT}`
@@ -79,7 +79,7 @@ The following keys are BSW.DevSpark command-prompt keys. They must not appear in
 ### Required Body Sections
 
 The body must guide an agent through the core capability without requiring
-BSW.DevSpark to be installed. Required sections for spec-drafting skills:
+DevSpark to be installed. Required sections for spec-drafting skills:
 
 - A context-loading section (what context to gather and how to proceed when
   unavailable).
@@ -120,7 +120,7 @@ Examples:
 [prohibited-key] [handoffs] frontmatter key "handoffs" is not permitted in SKILL.md
 [version-type] [1.0] metadata.version must be a quoted string; got float
 [version-format] ["1.0"] metadata.version "1.0" does not match MAJOR.MINOR.PATCH
-[body-scan] [.devspark/] body contains BSW.DevSpark-specific string ".devspark/"
+[body-scan] [.devspark/] body contains DevSpark-specific string ".devspark/"
 [body-length] [512] body line count 512 exceeds maximum of 500
 ```
 
@@ -139,6 +139,6 @@ the style used in `templates/spec-validation-contract.md`.
 | `metadata.version` is a float | Quote the value: `version: "1.0.0"` |
 | `metadata.version` is partial semver | Add patch component: `"1.0"` → `"1.0.0"` |
 | Prohibited key present | Remove the key from `SKILL.md` frontmatter |
-| BSW.DevSpark string in body | Remove or replace with portable equivalent |
+| DevSpark string in body | Remove or replace with portable equivalent |
 | Body > 500 lines | Move sections to `references/` files |
 | Body > 400 lines | Advisory — consider moving content to `references/` |

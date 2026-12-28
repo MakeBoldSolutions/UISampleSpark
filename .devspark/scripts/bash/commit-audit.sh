@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Build commit-history audit context for /devspark.commit-audit
 # Usage:
 #   commit-audit.sh [--json] [--scope=<full|velocity|hygiene|dora|contributors|ai|architecture>]
@@ -115,7 +115,7 @@ trap cleanup EXIT
 LOG_ARGS=("$BRANCH" --date=short --numstat "--format=@%H%x09%ad%x09%an%x09%s")
 [[ -n "$SINCE" ]] && LOG_ARGS+=("--since=$SINCE")
 [[ -n "$UNTIL" ]] && LOG_ARGS+=("--until=$UNTIL")
-git log "${LOG_ARGS[@]}" > "$tmp_dir/log.txt"
+git log ${LOG_ARGS[@]+"${LOG_ARGS[@]}"} > "$tmp_dir/log.txt"
 
 REPORT_PATH=".devspark.work/audit/commit-audit-$(date -u +%Y-%m-%d).md"
 

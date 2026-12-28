@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
+#requires -Version 7.0
 # Quickfix context gathering script
 # Supports rapid bug fixes and small features without full spec overhead
 
@@ -36,6 +37,10 @@ $repoRoot = Get-RepoRoot
 $constitutionPath = Join-Path $repoRoot ".knowledge/governance/constitution.md"
 $quickfixDir = Join-Path $repoRoot ".devspark.work/quickfixes"
 $currentBranch = Get-CurrentBranch
+if ($currentBranch -match '^(release/|\d+-hotfix-)') {
+    [Console]::Error.WriteLine('[quickfix] Use /devspark-release-hotfix for a deployed release, not quickfix.')
+    exit 1
+}
 
 # Check constitution exists
 $constitutionExists = Test-Path $constitutionPath

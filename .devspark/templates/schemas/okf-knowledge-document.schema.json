@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://bsw-devspark.bswhive.com/schemas/okf-knowledge-document.schema.json",
+  "$id": "https://dev.makeboldspark.com/schemas/okf-knowledge-document.schema.json",
   "title": "OKF Knowledge Document",
   "description": "Minimum frontmatter contract for DevSpark-generated OKF knowledge documents (spec 005-spec-okf-knowledge-docs).",
   "type": "object",

@@ -1,5 +1,5 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 #requires -Version 7.0
 # Extract PR context for review
 #
@@ -256,6 +256,22 @@ if ($DevSparkPlatform.Name -ne 'github' -and $sourceBranch -and $targetBranch) {
         git fetch origin $sourceBranch $targetBranch 2>$null | Out-Null
         $allFilesChanged = @(git diff --name-only "origin/$targetBranch...origin/$sourceBranch" 2>$null)
     } catch { $allFilesChanged = @() }
+    # Azure DevOps and GitLab views carry no commit list or line totals; count them from git.
+    if ($commitCount -eq 0) {
+        try { $commitCount = [int](git rev-list --count "origin/$targetBranch..origin/$sourceBranch" 2>$null) } catch { $commitCount = 0 }
+    }
+    if ($linesAdded -eq 0 -and $linesDeleted -eq 0) {
+        try {
+            foreach ($stat in @(git diff --numstat "origin/$targetBranch...origin/$sourceBranch" 2>$null)) {
+                $parts = $stat -split "`t"
+                # numstat prints "-" for binary files; they add no lines.
+                if ($parts.Count -ge 2 -and $parts[0] -ne '-') {
+                    $linesAdded += [int]$parts[0]
+                    $linesDeleted += [int]$parts[1]
+                }
+            }
+        } catch { $linesAdded = 0; $linesDeleted = 0 }
+    }
 }
 
 # If commit SHA still unknown, try git (works for all platforms after fetch)

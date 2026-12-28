@@ -1,4 +1,4 @@
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 ````markdown
 ---
@@ -32,7 +32,7 @@ Load and obey the shared preamble contract core at `/.devspark/templates/command
 
 - Project constitution at `/.knowledge/governance/constitution.md` (REQUIRED)
 - PowerShell 7+ (for script execution)
-- pip-audit (optional, for Python security scanning)
+- Python 3.11+ for complete dependency inventory and checks; without it, dependency checks report incomplete and the rest of the audit continues
 
 ## Scope Options
 
@@ -63,15 +63,18 @@ Run `{SCRIPT}` to gather codebase data and parse JSON output for:
 - `CONSTITUTION_PATH`: Path to constitution file
 - `FILES`: Categorized file listings
 - `PACKAGES`: Dependency information
+- `dependency_health`: Offline dependency inventory and proposed checks for `full` or `packages` scope
 - `METRICS`: Code metrics (line counts, file counts)
 
 Treat pre-scan JSON as summary context:
 - Use `files.counts` and sampled file arrays as the primary source.
 - Do not assume sampled arrays are exhaustive.
 - Only request full inventories when explicitly needed and user-approved.
+- Never read dependency manifests, lockfiles, or raw dependency-tool output to prepare the dependency section.
 
 Execution limits (required):
-- Max findings in report: 5 highest-signal items
+- Max findings in report: 5 highest-signal items; dependency findings compete for the same cap, while dependency coverage and inventory totals remain outside it
+- State how many dependency findings the five-finding cap omitted
 - Max broad follow-up searches: 6
 - Max file reads per finding: 3
 - Stop early once evidence is sufficient for high-confidence findings
@@ -117,16 +120,16 @@ Skip these by default:
 - `dist/`, `build/`, `bin/`, `obj/`
 - `*.min.js`, `*.map`
 
-### 4. BSW.DevSpark Version Check
+### 4. DevSpark Version Check
 
-Before auditing code, check whether the project's BSW.DevSpark installation is
+Before auditing code, check whether the project's DevSpark installation is
 current. Stale installations may have outdated command files or missing framework scripts.
 
 #### A. Read Version Stamp
 
-Check for `.devspark/BSW.DevSpark.version` first (fallback: legacy `.documentation/DEVSPARK_VERSION`):
+Read the installed framework version only from `.devspark/VERSION`:
 
-- **If both are missing**: Flag `VER1` — stamp absent, version unknown (HIGH)
+- **If missing**: Flag `VER1` — stamp absent, version unknown (HIGH)
 - **If present**: Parse `version`, `installed`, and `method` fields (legacy stamp may use `agent`)
 
 #### B. Detect Latest Version
@@ -138,16 +141,16 @@ Read the most recent `## [X.Y.Z]` entry in `CHANGELOG.md` (repo root) to get
 
 | Condition | Finding ID | Severity |
 |-----------|-----------|---------|
-| `.devspark/BSW.DevSpark.version` absent and legacy stamp absent | VER1 | HIGH |
+| `.devspark/VERSION` absent and legacy stamp absent | VER1 | HIGH |
 | Installed version < latest version | VER2 | MEDIUM |
 | Agent command files reference `.specify/` or root `memory/`, `scripts/`, `templates/`, or `specs/` paths | VER3 | HIGH |
 | Root-level `memory/`, `scripts/`, `templates/`, or `specs/` directories exist | VER4 | HIGH |
 | Old `devspark.*-old.md` files in agent folder | VER5 | LOW |
 
-Include in the audit report under a **BSW.DevSpark Version** section:
+Include in the audit report under a **DevSpark Version** section:
 
 ```markdown
-## BSW.DevSpark Version
+## DevSpark Version
 
 | Field | Value |
 |-------|-------|
@@ -159,7 +162,7 @@ Include in the audit report under a **BSW.DevSpark Version** section:
 ```
 
 If VER1 or VER2 is present, add to the Recommendations section:
-> Re-run your agent's quickstart guide (or `/devspark-upgrade`) to update BSW.DevSpark.
+> Re-run your agent's quickstart guide (or `/devspark-upgrade`) to update DevSpark.
 
 ### 5. Durable Delta Consistency Audit
 
@@ -196,20 +199,20 @@ written there; neither is audit evidence.
 9. **Knowledge completeness** (repo-wide structural check, `.knowledge/` in its entirety — this is
    the repo-wide counterpart to `/devspark-pr-review`'s diff-scoped §6c gate): run
    `scripts/build_knowledge_index.py --repo-root . --check` (or the installed-repo path). A non-zero
-   exit means `.knowledge/index.json` and/or `.knowledge/ontology/coverage.json` are stale relative
-   to the source docs — `KNOW1` (HIGH, regenerate before trusting any other knowledge finding in
-   this audit). Then read the regenerated `.knowledge/ontology/coverage.json` in full (every entity,
-   not just diff-touched ones) and flag every reported gap — missing required layer doc, invalid
-   `source_of_truth`, stale `last_verified` — as `KNOW2` (severity by entity criticality, floor
-   MEDIUM).
-10. **Knowledge/code mapping accuracy** — for every `appliesTo` and `source_of_truth` path cited
-    anywhere under `.knowledge/` (flat docs and entities alike), confirm the path still exists in
-    the repository **and** does not resolve into `.devspark.work/` or `.archive/`. A reference to a
-    moved, renamed, or deleted file, or one pointing into either ephemeral root (`build_knowledge_index.py`
-    already hard-fails this at generation time — this pass is the repo-wide backstop for a
-    hand-edited or pre-generation file), is `KNOW3` (HIGH — the mapping between knowledge and code
-    is exactly what the field exists to guarantee, and a dangling or ephemeral reference silently
-    breaks retrieval for every command that resolves context through it).
+   exit means the Knowledge cannot be built — `KNOW1` (HIGH, fix the source before trusting any
+   other knowledge finding in this audit). Derived `index.json`/`coverage.json` files are never
+   compared or required to be committed. Then run the builder once without `--check`, read the
+   resulting `.knowledge/ontology/coverage.json` in full (every entity, not just diff-touched ones)
+   and flag every reported gap — missing required layer doc, invalid `source_of_truth` — as `KNOW2`
+   (severity by entity criticality, floor MEDIUM). A `last_verified` date is never a finding by
+   itself; judge whether the content still matches the code.
+10. **Knowledge/code mapping accuracy** — take these from the two scripts; do not re-check paths by
+    hand. Every `missing-mapping` finding from `knowledge-integrity.py` (step 13) is an `appliesTo`
+    or `source_of_truth` path that matches nothing in the repository, and `build_knowledge_index.py`
+    rejects any claim pointing into `.devspark.work/` or `.archive/`. Report each as `KNOW3` (HIGH —
+    the mapping between knowledge and code is exactly what the field exists to guarantee, and a
+    broken one silently breaks retrieval for every command that resolves context through it), even
+    where the script rates it medium to keep its exit code advisory.
 11. **Relation/decision resolution** — for every `relations[].object` in an `_entity.yaml`, every
     `constrains` entry in a governance decision, and its reciprocal `constrained_by` on the named
     entity, confirm the cited id resolves to a real, currently-existing node. An unresolved or
@@ -226,8 +229,8 @@ written there; neither is audit evidence.
     `.devspark/scripts/knowledge-integrity.py`, or the corresponding
     `scripts/{bash,powershell}/knowledge-integrity.{sh,ps1}` wrapper) rather than reimplementing
     its checks inline. Fold its structured findings into this report by category:
-    `engine-divergence` and `generated-artifact-drift` are `KNOW7` (HIGH — two disagreeing
-    definitions of `.knowledge` truth, or a stale generated artifact, make every other knowledge
+    `engine-divergence` is `KNOW7` (HIGH — two disagreeing
+    definitions of `.knowledge` truth make every other knowledge
     finding in this audit unreliable until resolved), `unreachable-knowledge-root` is `KNOW8`
     (HIGH — a `.knowledge/` directory the canonical index never covers means content sitting
     there is invisible to every command that resolves context through the index), and
@@ -282,28 +285,56 @@ For each violation found:
 - **Intent**: For code-quality/structural findings (function length, nesting, complexity, duplication, swallowed exceptions), one sentence naming the behavioral intent the metric is a proxy for, per `command-preamble-contract.md` §9.1 — so a downstream fix resolves the intent, not just the number. Phrase **Issue** and **Recommendation** around that intent rather than the bare metric: a published eval measured genuine-fix rates of ~5.6% for bare-metric phrasing vs. ~83% when intent was stated first.
 - **Recommendation**: Concrete fix
 
-### 7. Package/Dependency Audit
+### 7. Package/Dependency Health
 
-#### A. Detect Package Manager
-Identify from files present:
-- `requirements.txt`, `pyproject.toml`, `setup.py` → Python/pip
-- `package.json`, `package-lock.json` → Node/npm
-- `Cargo.toml` → Rust/cargo
-- `go.mod` → Go modules
-- `*.csproj`, `packages.config` → .NET/NuGet
+For `--scope=full` and `--scope=packages`, use only the dependency-health engine through the wrapper
+matching the current shell (`.devspark/scripts/bash/dependency-health.sh` or
+`.devspark/scripts/powershell/dependency-health.ps1`). Pass the repository root and, for an
+application-scoped audit, the application root reported by the pre-scan.
 
-#### B. Dependency Analysis
-For each detected package manager:
-- **Outdated packages**: Compare versions to latest
-- **Security vulnerabilities**: Run `pip-audit`, `npm audit`, etc.
-- **Unused dependencies**: Detect imported but unused
-- **Missing dependencies**: Used but not declared
-- **License compliance**: Check for incompatible licenses
+#### A. Prepare and present the offline plan
 
-#### C. Dependency Graph
-- Identify direct vs transitive dependencies
-- Flag heavy transitive chains
-- Note conflicting version requirements
+1. Run the wrapper's `plan` operation. It performs discovery and inventory offline and prints the
+   coverage, project inventory, and each proposed external check with its command, destination, and
+   data shared.
+2. Show that rendered plan to the developer before any external check. Do not construct or run the
+   listed package-manager commands yourself.
+3. If the plan has no external operations, continue with `run --approve-plan <plan-id>` without
+   asking for external-check approval.
+4. If the plan lists operations, ask once whether to approve all of them. On approval, run
+   `run --approve-plan <plan-id>`; on decline, run `run --decline`. Never ask separately per tool.
+5. If the engine reports that the plan changed since approval, stop, show the new plan, and ask for
+   approval again before running it.
+
+The pre-scan's `dependency_health` property is a summary, not a substitute for showing the rendered
+plan. The dependency engine owns discovery, inventory, execution, normalization, and status
+classification. It never installs, restores, or updates packages; do not run `pip-audit`, `npm
+audit`, `dotnet list package`, or other dependency tools directly. A declined check is
+`incomplete: approval declined`, never clean.
+
+#### B. Consume the bounded result
+
+- Use the Markdown printed by `run` as the source for the dependency section. Insert the exact
+  section from its heading through `<!-- end of dependency report section -->` into the report
+  placeholder unchanged.
+- The candidate table printed after that marker is input for ranking findings across the whole
+  audit; it is not part of the dependency section. Keep the report-wide five-finding cap.
+- The section's inventory, coverage table, totals, and incomplete/unsupported statuses are outside
+  that cap and must always remain in the report.
+- State the number of dependency findings omitted by the report-wide cap. Count all vulnerable and
+  outdated findings from the section's totals; subtract the dependency candidates included in the
+  report's five findings. The engine's separate `findings_omitted` note accounts for candidates
+  beyond its own bounded list.
+- Do not read manifests, lockfiles, or raw tool output. Open the full detail file only to answer a
+  developer's question about a specific package.
+- Keep the existing pre-scan `packages` keys intact; `dependency_health` is the additive
+  multi-project result.
+
+`--scope=unused` remains responsible for unused and missing dependencies. Dependency health in its
+first version covers NuGet, npm, and Python; discovered unsupported formats must be reported as
+unsupported, not silently skipped. If Python 3.11+ or a required tool is unavailable, or a check
+fails or returns partial output, report the engine's actionable `incomplete` status and continue
+the rest of the audit.
 
 ### 8. Code Quality Metrics
 
@@ -476,7 +507,7 @@ Use this format:
 
 | Category | Score | Status |
 |----------|-------|--------|
-| BSW.DevSpark Version | [UP TO DATE / UPGRADE AVAILABLE / UNKNOWN] | [Status] |
+| DevSpark Version | [UP TO DATE / UPGRADE AVAILABLE / UNKNOWN] | [Status] |
 | Durable Delta Consistency | [CONSISTENT / FINDINGS] | [Status] |
 | Knowledge Completeness & Mapping Accuracy | [COMPLETE / GAPS] | [Status] |
 | Constitution Compliance | [X]% | [✅ PASS / ⚠️ PARTIAL / ❌ FAIL] |
@@ -497,6 +528,8 @@ Use this format:
 | 🟡 MEDIUM | [X] |
 | 🔵 LOW | [X] |
 
+Dependency findings omitted by the five-finding cap: [count].
+
 ## Constitution Compliance
 
 ### Principle Compliance Matrix
@@ -513,11 +546,11 @@ Use this format:
 |----|-----------|-----------|-------|----------|----------------|
 | SEC1 | Security | src/config.py:45 | Hardcoded API key | CRITICAL | Use environment variable |
 
-## BSW.DevSpark Version
+## DevSpark Version
 
 | Field | Value |
 |-------|-------|
-| Installed Version | [version from `.devspark/BSW.DevSpark.version`, or "absent"] |
+| Installed Version | [version from `.devspark/VERSION`, or "absent"] |
 | Latest Version | [LATEST_VERSION] |
 | Install Date | [installed field] |
 | Agent | [agent field] |
@@ -553,38 +586,7 @@ Use this format:
 
 [List each security finding with file, line, issue, recommendation]
 
-## Package/Dependency Analysis
-
-### Package Manager: [pip/npm/cargo/etc.]
-
-#### Dependency Summary
-
-| Metric | Value |
-|--------|-------|
-| Total Dependencies | [X] |
-| Direct Dependencies | [X] |
-| Transitive Dependencies | [X] |
-| Outdated | [X] |
-| Vulnerable | [X] |
-| Unused | [X] |
-
-#### Vulnerable Packages
-
-| Package | Current | Fixed In | Vulnerability | Severity |
-|---------|---------|----------|---------------|----------|
-| [package] | 1.0.0 | 1.0.1 | CVE-XXXX-XXXX | CRITICAL |
-
-#### Outdated Packages
-
-| Package | Current | Latest | Type |
-|---------|---------|--------|------|
-| [package] | 1.0.0 | 2.0.0 | Major |
-
-#### Unused Dependencies
-
-| Package | Declared In | Notes |
-|---------|-------------|-------|
-| [package] | requirements.txt | No imports found |
+<!-- For full or packages scope, replace this placeholder with the unchanged dependency section rendered by dependency-health.py. -->
 
 ## Code Quality Analysis
 
@@ -704,6 +706,12 @@ Use this format:
 *To re-run: `/devspark-site-audit` or `/devspark-site-audit --scope=constitution`*
 ```
 
+For `full` or `packages` scope, replace the dependency placeholder with the unchanged rendered
+section described in §7. Use the engine's candidate rows when ranking the report's five findings.
+In the report's Issue Summary, state how many dependency findings the five-finding cap omitted.
+Count all vulnerable and outdated findings from the section's totals, including candidates beyond
+the engine's bounded list.
+
 ### 13. Output Summary to User
 
 Display concise summary:
@@ -770,7 +778,7 @@ The project constitution defines audit criteria. Create one first:
 2. Define your project's core principles
 3. Then retry: /devspark-site-audit
 
-Learn more: https://dev.azure.com/bswdev/HealthSource/_git/bsw.devspark
+Learn more: https://github.com/MakeBoldSolutions/devspark
 ```
 
 **If no issues found**:

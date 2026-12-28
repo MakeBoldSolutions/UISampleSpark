@@ -1,13 +1,13 @@
-# BSW.DevSpark Agent Skills
+# DevSpark Agent Skills
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
-This directory contains BSW.DevSpark's portable Agent Skills — capability packages
+This directory contains DevSpark's portable Agent Skills — capability packages
 that comply with the open Agent Skills specification and can run in any
-skills-compatible client without BSW.DevSpark installed.
+skills-compatible client without DevSpark installed.
 
-BSW.DevSpark treats skills as portable capability packages inside a governed
-lifecycle orchestration system. Commands invoke skills; BSW.DevSpark governs the
+DevSpark treats skills as portable capability packages inside a governed
+lifecycle orchestration system. Commands invoke skills; DevSpark governs the
 lifecycle around them.
 
 ```text
@@ -18,14 +18,14 @@ command -> adapter -> skill -> context scripts -> agent reasoning -> artifact
 
 ## Dual-Surface Model
 
-BSW.DevSpark exposes two surfaces for the same capability:
+DevSpark exposes two surfaces for the same capability:
 
 | Surface | Location | Who uses it |
 | ------- | -------- | ----------- |
-| Slash-command | `templates/commands/` | BSW.DevSpark users inside a BSW.DevSpark-enabled repo |
-| Agent Skill | `templates/skills/` | Any skills-compatible client, with or without BSW.DevSpark |
+| Slash-command | `templates/commands/` | DevSpark users inside a DevSpark-enabled repo |
+| Agent Skill | `templates/skills/` | Any skills-compatible client, with or without DevSpark |
 
-The command performs BSW.DevSpark-specific lifecycle work (routing, branch creation,
+The command performs DevSpark-specific lifecycle work (routing, branch creation,
 artifact placement, gating). The skill performs the portable reasoning. The
 adapter contract defines the handoff.
 
@@ -41,14 +41,14 @@ adapter contract defines the handoff.
 
 ## Key Documents
 
-- **[ADAPTER-contract.md](ADAPTER-contract.md)** — How BSW.DevSpark commands
+- **[ADAPTER-contract.md](ADAPTER-contract.md)** — How DevSpark commands
   invoke skills: discovery path, input variables, output placement,
   responsibility split.
 - **[SKILL-validation-contract.md](SKILL-validation-contract.md)** — Rules
-  every `SKILL.md` must satisfy: upstream frontmatter rules, BSW.DevSpark addendum,
+  every `SKILL.md` must satisfy: upstream frontmatter rules, DevSpark addendum,
   exit-code contract, repair rules.
 - **[references/devspark-skills-guide.md](references/devspark-skills-guide.md)**
-  — Step-by-step contributor guide for adding new BSW.DevSpark skills. Start here
+  — Step-by-step contributor guide for adding new DevSpark skills. Start here
   when building a second skill.
 
 ---

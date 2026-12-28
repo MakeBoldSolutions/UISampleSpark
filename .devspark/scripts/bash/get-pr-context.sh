@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
 # Extract PR context for review
 #
 # This script fetches Pull Request information from GitHub and provides it
@@ -270,6 +270,15 @@ main() {
         if [[ "$commit_sha" == "unknown" ]]; then
             commit_sha=$(git rev-parse "origin/$source_branch" 2>/dev/null || echo "unknown")
         fi
+        # Azure DevOps and GitLab views carry no commit list or line totals; count them from git.
+        if [[ "$commit_count" -eq 0 ]]; then
+            commit_count=$(git rev-list --count "origin/$target_branch..origin/$source_branch" 2>/dev/null || echo 0)
+        fi
+        if [[ "$lines_added" -eq 0 && "$lines_deleted" -eq 0 ]]; then
+            # numstat prints "-" for binary files; they add no lines.
+            read -r lines_added lines_deleted < <(git diff --numstat "origin/$target_branch...origin/$source_branch" 2>/dev/null \
+                | awk '$1 != "-" { added += $1; deleted += $2 } END { print added + 0, deleted + 0 }')
+        fi
     fi
 
     #==========================================================================
@@ -332,13 +341,16 @@ main() {
     local knowledge_engine=""
     knowledge_engine=$(resolve_knowledge_engine "$REPO_ROOT")
     if [[ -n "$knowledge_engine" && "$files_changed_total" -gt 0 ]]; then
-        mapfile -t _changed_file_args < <(echo "$files_changed_json" | jq -r '.[]')
+        # bash 3.2 has no mapfile; read the list line by line.
+        local _changed_file_args=() _changed_file
+        while IFS= read -r _changed_file; do _changed_file_args+=("$_changed_file"); done \
+            < <(echo "$files_changed_json" | jq -r '.[]')
         # An unresolved interpreter must be reported rather than silently reducing this signal
         # to "nothing unmapped".
         local python_bin
         python_bin=$(command -v python3 || command -v python || true)
         if [[ -n "$python_bin" ]]; then
-            if unmapped_files_json=$("$python_bin" "$knowledge_engine" --repo-root "$REPO_ROOT" --unmapped-files "${_changed_file_args[@]}" 2>/dev/null); then
+            if unmapped_files_json=$("$python_bin" "$knowledge_engine" --repo-root "$REPO_ROOT" --unmapped-files ${_changed_file_args[@]+"${_changed_file_args[@]}"} 2>/dev/null); then
                 unmapped_files_available="true"
             else
                 unmapped_files_json="[]"
@@ -353,10 +365,12 @@ main() {
         local risk_python
         risk_python=$(command -v python3 || command -v python || true)
         if [[ -n "$risk_python" ]]; then
-            mapfile -t _risk_file_args < <(echo "$all_files_json" | jq -r '.[]')
+            local _risk_file_args=() _risk_file
+            while IFS= read -r _risk_file; do _risk_file_args+=("$_risk_file"); done \
+                < <(echo "$all_files_json" | jq -r '.[]')
             local risk_out risk_range=()
             if [[ -n "$source_branch" && -n "$target_branch" ]]; then risk_range=(--range "origin/$target_branch...origin/$source_branch"); fi
-            if risk_out=$("$risk_python" "$risk_engine" --repo-root "$REPO_ROOT" --lines-added "$lines_added" --lines-deleted "$lines_deleted" ${risk_range[@]+"${risk_range[@]}"} "${_risk_file_args[@]}" 2>/dev/null) && [[ -n "$risk_out" ]]; then
+            if risk_out=$("$risk_python" "$risk_engine" --repo-root "$REPO_ROOT" --lines-added "$lines_added" --lines-deleted "$lines_deleted" ${risk_range[@]+"${risk_range[@]}"} ${_risk_file_args[@]+"${_risk_file_args[@]}"} 2>/dev/null) && [[ -n "$risk_out" ]]; then
                 risk_json="$risk_out"
             fi
         fi
@@ -392,7 +406,7 @@ main() {
 
         if [[ -f "$spec_path" ]]; then
             # Extract Status field from spec.md
-            spec_status=$(grep -oP '\*\*Status\*\*:\s*\K[A-Za-z ]+' "$spec_path" 2>/dev/null | head -1 | sed 's/[[:space:]]*$//' || echo "Unknown")
+            spec_status=$(sed -nE 's/.*\*\*Status\*\*:[[:space:]]*([A-Za-z ]+).*/\1/p' "$spec_path" 2>/dev/null | head -1 | sed 's/[[:space:]]*$//' || echo "Unknown")
             # Strip HTML comment if present
             spec_status=$(echo "$spec_status" | sed 's/<!--.*//;s/[[:space:]]*$//')
         else
@@ -402,8 +416,8 @@ main() {
         # Check tasks.md completion
         local tasks_path="$feature_dir/tasks.md"
         if [[ -f "$tasks_path" ]]; then
-            tasks_total=$(grep -cE '^\s*- \[([ xX])\]' "$tasks_path" 2>/dev/null || echo "0")
-            tasks_completed=$(grep -cE '^\s*- \[[xX]\]' "$tasks_path" 2>/dev/null || echo "0")
+            tasks_total=$(grep -cE '^[[:space:]]*- \[([ xX])\]' "$tasks_path" 2>/dev/null || true)
+            tasks_completed=$(grep -cE '^[[:space:]]*- \[[xX]\]' "$tasks_path" 2>/dev/null || true)
             tasks_incomplete=$((tasks_total - tasks_completed))
         fi
     fi
@@ -421,7 +435,7 @@ main() {
     "enabled": true,
     "pr_number": $pr_number_int,
     "pr_title": $(echo "$pr_title" | jq -R .),
-    "pr_body": $(echo "$pr_body" | jq -R .),
+    "pr_body": $(printf '%s' "$pr_body" | jq -Rs .),
     "pr_state": $(echo "$pr_state" | jq -R .),
     "pr_author": $(echo "$pr_author" | jq -R .),
     "source_branch": $(echo "$source_branch" | jq -R .),

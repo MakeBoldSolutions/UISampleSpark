@@ -1,5 +1,5 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
 description: Register a new application in the multi-app repository registry with guided metadata collection and automatic scaffolding.
 ---
 
@@ -13,7 +13,7 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Outline
 
-Register a new application in the BSW.DevSpark multi-app registry at `.devspark.work/devspark.registry.json`.
+Register a new application in the DevSpark multi-app registry at `.devspark.work/devspark.registry.json`.
 
 1. **Collect application metadata** from the user input or interactively:
    - `id`: Unique, lowercase, path-safe identifier (e.g., `payments-api`)

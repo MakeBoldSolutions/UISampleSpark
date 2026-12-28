@@ -1,6 +1,6 @@
 ---
-source: "BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com"
-description: Create a personalized copy of any BSW.DevSpark command prompt for the current git user.
+source: "DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com"
+description: Create a personalized copy of any DevSpark command prompt for the current git user.
 scripts:
   sh: .devspark/scripts/bash/check-prerequisites.sh --json
   ps: .devspark/scripts/powershell/check-prerequisites.ps1 -Json
@@ -16,13 +16,13 @@ You **MUST** consider the user input before proceeding (if not empty).
 
 ## Command Resolution Order
 
-BSW.DevSpark uses a **3-tier override system**. When a `/devspark-*` skill runs,
+DevSpark uses a **3-tier override system**. When a `/devspark-*` skill runs,
 the prompt is resolved in this order (first match wins):
 
 ```text
 1. .devspark.work/{git-user}/commands/   ← Per-user overrides (this command creates these)
 2. .devspark.work/commands/              ← Team customizations (shared, editable)
-3. .devspark/defaults/commands/     ← Stock BSW.DevSpark prompts (read-only, upgrade-safe)
+3. .devspark/defaults/commands/     ← Stock DevSpark prompts (read-only, upgrade-safe)
 ```
 
 Upgrades only write to `defaults/commands/`. Team and user customizations are never touched.
@@ -31,7 +31,7 @@ This command only personalizes repository-owned overrides under `.devspark.work/
 
 ## Outline
 
-This command creates a per-user personalized copy of a BSW.DevSpark command prompt.
+This command creates a per-user personalized copy of a DevSpark command prompt.
 Personalized prompts live in `.devspark.work/{git-user}/commands/` and take priority
 over both team customizations and stock defaults.
 
@@ -105,7 +105,7 @@ over both team customizations and stock defaults.
    Resolution order for /devspark-{command}:
      1. ✅ .devspark.work/{git-user}/commands/  (this file — ACTIVE)
      2.    .devspark.work/commands/              (team default)
-     3.    .devspark/defaults/commands/     (stock BSW.DevSpark)
+     3.    .devspark/defaults/commands/     (stock DevSpark)
    
    Edit it to customize the behavior for your workflow.
    To revert to the team/stock default, simply delete this file.

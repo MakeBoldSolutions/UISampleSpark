@@ -1,5 +1,6 @@
 #!/usr/bin/env pwsh
-# BSW.DevSpark - (c) 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com
+# DevSpark - (c) 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com
+#requires -Version 7.0
 #
 # The only place in DevSpark that talks to Azure DevOps Boards. Every operation emits exactly
 # one canonical JSON line and exits 0 even when the operation failed, so callers parse a result
@@ -122,6 +123,7 @@ function ConvertTo-JsonArray {
 }
 
 # Build an object from an ordered map whose values are already-encoded JSON fragments.
+# Provides the reference in-memory JSON generation model mirrored by workitem.sh.
 function ConvertTo-JsonObjectFromFragments {
     param([System.Collections.Specialized.OrderedDictionary]$Fragments)
     if ($Fragments.Count -eq 0) { return '{}' }

@@ -1,6 +1,6 @@
 # Preamble Module: Artifact Version Provenance
 
-<!-- BSW.DevSpark — © 2026 Baylor Scott & White Health. Source: https://bsw-devspark.bswhive.com -->
+<!-- DevSpark — © 2026 Make Bold Solutions. Source: https://dev.makeboldspark.com -->
 
 Part of the Command Preamble Contract (`command-preamble-contract.md`). Section numbers are stable identities that other documents cite. Commands load this module when the contract's module table lists them as consumers.
 
@@ -10,7 +10,7 @@ Part of the Command Preamble Contract (`command-preamble-contract.md`). Section 
 
 Without this, evaluating whether a framework change actually improved outcomes requires reconstructing framework versions from Git dates and upgrade commits — an inference that is both laborious and easy to get wrong.
 
-**Resolution.** Commands resolve the installed version through the shared helper (`Get-DevSparkVersion` / `get_devspark_version` in `common.ps1` / `common.sh`), which reads `.devspark/BSW.DevSpark.version`. No prompt or template invents its own version detection. When the version cannot be determined, write `unknown` — never guess, and never block on it.
+**Resolution.** Commands resolve the installed version through the shared helper (`Get-DevSparkVersion` / `get_devspark_version` in `common.ps1` / `common.sh`), which reads `.devspark/VERSION`. No prompt or template invents its own version detection. When the version cannot be determined, write `unknown` — never guess, and never block on it.
 
 **Artifact-local, not centralized.** Each artifact describes its own producer. DevSpark does not maintain a lifecycle ledger, and a spec MUST NOT accumulate `planned_with:` / `analyzed_with:` / `verified_with:` fields — that would turn the spec into a mutable database of its own history.
 
