@@ -66,6 +66,10 @@ public sealed class SpkThemeCatalog
             Bootswatch("sketchy", "Sketchy"),
             Tailwind(TailwindDefault, "Make Bold (cards)",
                 "The Make Bold brand with a card layout. It shows that a stylesheet alone can turn a table into cards."),
+            Tailwind("blueprint", "Blueprint",
+                "A dense drafting-sheet layout. It shows that a stylesheet alone can move the header into a sidebar."),
+            Tailwind("gazette", "Gazette",
+                "A printed newspaper. It shows that a stylesheet alone can turn table rows into entries set in two columns."),
         ];
     }
 

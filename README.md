@@ -51,6 +51,7 @@ See the [CHANGELOG](CHANGELOG.md) for the full milestone timeline, and open `rep
   - Single Page Application (SPA) — JavaScript/AJAX with DataTables and REST API (`/EmployeeSinglePage`)
   - React SPA — component-based UI with React 18, hooks, and Fetch API (`/EmployeeReact`)
   - React + themes — compiled React 19/TypeScript app whose HTML stays the same across Bootstrap and Tailwind themes (`/react/`)
+  - CSS Garden — the same employee data in server-rendered pages that six themes restyle, with no JavaScript needed (`/Garden`)
   - Vue SPA — reactive UI with Vue 3 Composition API (`/EmployeeVue`)
   - htmx — server-driven hypermedia with HTML-over-the-wire (`/EmployeeHtmx`)
   - Blazor Server — real-time C# components via SignalR (`/EmployeeBlazor`)

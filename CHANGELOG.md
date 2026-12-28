@@ -40,6 +40,9 @@ built on the Make Bold Solutions design system.
 - **CSS Garden dashboard, departments and theme pages**: `/Garden` shows headcounts in a chart drawn by the
   server, `/Garden/Departments` lists each department's employees, and `/Garden/Themes` explains how each
   theme was built.
+- **Two more Tailwind themes**: Blueprint turns the header into a sidebar, and Gazette sets the employee table
+  as a newspaper. The garden now offers three Bootstrap and three Tailwind themes.
+- **CSS Garden menu item**: the garden has its own link in the site header.
 - **Dark mode without JavaScript**: garden pages follow the system setting when scripts are off. This uses
   `WebSpark.Bootswatch` 5.4.1.
 - **API request limit**: The limit of 100 requests a minute can be changed with `RateLimiting:RequestsPerMinute`.

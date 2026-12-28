@@ -1,0 +1,122 @@
+/* Gazette, built with Tailwind CSS. The header becomes a masthead, and the table rows become entries. */
+@import "tailwindcss" source(none);
+
+:root {
+  --spk-color-primary: #1c1a17; --spk-color-on-primary: #fbf7ee;
+  --spk-color-surface: #fbf7ee; --spk-color-panel: #fffdf7; --spk-color-soft: #f0e8d8;
+  --spk-color-text: #1c1a17; --spk-color-muted: #5c554a; --spk-color-border: #c9bda5;
+  --spk-color-danger: #a01f1f; --spk-color-success: #2b5c35; --spk-color-focus: #8a1c1c;
+  --spk-font-body: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; --spk-font-heading: Didot, "Bodoni MT", "Times New Roman", serif;
+  --spk-space: 1.25rem; --spk-radius: 0; --spk-shadow: none;
+  color-scheme: light;
+}
+[data-bs-theme="dark"] {
+  --spk-color-primary: #f3ecdf; --spk-color-on-primary: #191715;
+  --spk-color-surface: #191715; --spk-color-panel: #221f1c; --spk-color-soft: #2f2b26;
+  --spk-color-text: #f3ecdf; --spk-color-muted: #c4b9a6; --spk-color-border: #544c40;
+  --spk-color-danger: #ffb3a3; --spk-color-success: #a9d3ac; --spk-color-focus: #f0a58f;
+  color-scheme: dark;
+}
+/* The same colors when the page sets no mode, so dark mode works without JavaScript. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-bs-theme]) {
+    --spk-color-primary: #f3ecdf; --spk-color-on-primary: #191715;
+    --spk-color-surface: #191715; --spk-color-panel: #221f1c; --spk-color-soft: #2f2b26;
+    --spk-color-text: #f3ecdf; --spk-color-muted: #c4b9a6; --spk-color-border: #544c40;
+    --spk-color-danger: #ffb3a3; --spk-color-success: #a9d3ac; --spk-color-focus: #f0a58f;
+    color-scheme: dark;
+  }
+}
+@theme inline {
+  --font-sans: var(--spk-font-body); --font-display: var(--spk-font-heading);
+  --color-page: var(--spk-color-surface); --color-panel: var(--spk-color-panel); --color-soft: var(--spk-color-soft);
+  --color-ink: var(--spk-color-text); --color-muted: var(--spk-color-muted); --color-line: var(--spk-color-border);
+  --color-brand: var(--spk-color-primary); --color-on-brand: var(--spk-color-on-primary); --color-accent: var(--spk-color-focus);
+  --color-danger: var(--spk-color-danger); --color-success: var(--spk-color-success);
+}
+@layer base {
+  @media (prefers-reduced-motion: reduce) { *, ::before, ::after, ::backdrop { animation: none !important; transition: none !important; } }
+  body { @apply bg-page font-sans text-lg leading-relaxed text-ink; }
+  h2 { @apply font-display text-3xl leading-tight font-bold; }
+  h3 { @apply font-display text-xl font-bold; }
+  a, button, input, select, textarea { @apply focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-accent; }
+}
+@layer components {
+  /* Long names without spaces wrap instead of widening the page. */
+  .spk-main, .spk-dialog { @apply wrap-anywhere; }
+
+  /* The masthead: a large centered name, then the navigation between two rules. */
+  .spk-shell { @apply mx-auto flex min-h-screen max-w-6xl min-w-80 flex-col px-4 sm:px-8; }
+  .spk-header { @apply flex flex-col items-center gap-4 pt-6; }
+  .spk-header > .spk-toolbar { @apply justify-center; }
+  .spk-brand { @apply flex flex-col items-center gap-1 font-display text-4xl font-bold sm:text-6xl; }
+  .spk-nav { @apply flex w-full flex-wrap justify-center gap-x-6 border-y-4 border-double border-ink py-2 text-base; }
+  .spk-nav a { @apply italic hover:underline aria-[current]:font-bold aria-[current]:text-accent aria-[current]:not-italic; }
+  .spk-main { @apply grid w-full flex-1 grid-cols-1 content-start gap-10 py-8; }
+  .spk-footer { @apply flex flex-wrap justify-between gap-2 border-t-4 border-double border-ink py-4 text-sm text-muted; }
+  .spk-section { @apply mx-auto max-w-3xl text-center; }
+  .spk-toolbar { @apply flex flex-wrap items-center justify-between gap-3; }
+  .spk-actions { @apply flex flex-wrap justify-end gap-2; }
+  .spk-grid { @apply grid gap-8 sm:grid-cols-3; }
+  .spk-scroll { @apply overflow-visible; }
+
+  .spk-title { @apply font-display text-4xl leading-none font-bold sm:text-6xl; }
+  .spk-eyebrow { @apply mb-3 text-sm tracking-widest text-accent uppercase; }
+  .spk-lead { @apply mt-4 text-xl text-muted italic; }
+  .spk-muted { @apply text-base text-muted; }
+  .spk-link { @apply text-accent underline; }
+
+  /* The table keeps its roles in the markup, so its rows can be laid out as entries in two columns. */
+  .spk-table { @apply block; }
+  .spk-table thead { @apply sr-only; }
+  .spk-table tbody { @apply block gap-x-10 [column-rule:1px_solid_var(--spk-color-border)] md:columns-2; }
+  .spk-row { @apply grid break-inside-avoid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b border-line py-4; }
+  .spk-row > * { @apply text-left text-base font-normal; }
+  .spk-row > [data-label="Employee"] { @apply font-display text-2xl leading-tight font-bold; }
+  .spk-row > [data-label="Employee"] .spk-muted { @apply ml-2 font-sans text-sm font-normal italic; }
+  .spk-row > [data-label="Department"] { @apply text-right; }
+  .spk-row > [data-label="Location"] { @apply italic; }
+  .spk-row > [data-label="Age"] { @apply text-right text-muted; }
+  .spk-row > [data-label="Age"]::before { content: "Age "; }
+  .spk-row > [data-label="Actions"] { @apply col-span-full mt-2; }
+  .spk-row .spk-actions { @apply justify-start; }
+  .spk-list { @apply max-h-72 divide-y divide-line overflow-auto border-y border-line; }
+  .spk-list > li { @apply flex items-center justify-between gap-3 py-3; }
+  .spk-pager { @apply flex gap-2; }
+  .spk-empty { @apply p-12 text-center text-muted italic; }
+
+  .spk-form { @apply grid gap-5 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))] sm:items-end; }
+  .spk-field { @apply min-w-0 self-start; }
+  .spk-field--wide { @apply col-span-full; }
+  .spk-label { @apply text-base italic; }
+  .spk-input, .spk-select { @apply mt-1 w-full border-b-2 border-muted bg-soft px-2 py-2 text-ink disabled:opacity-60 aria-invalid:border-danger; }
+  .spk-error { @apply mt-1 text-base text-danger italic; }
+
+  .spk-btn { @apply cursor-pointer border border-ink bg-page px-4 py-1.5 text-base text-ink hover:bg-soft disabled:cursor-not-allowed disabled:opacity-50; }
+  .spk-btn--primary { @apply border-brand bg-brand text-on-brand hover:bg-brand hover:underline; }
+  .spk-btn--danger { @apply border-danger bg-danger text-panel hover:bg-danger hover:underline; }
+  .spk-btn--small { @apply px-3 py-0.5 text-sm; }
+
+  .spk-card { @apply grid grid-cols-1 content-start gap-5 border-t-2 border-ink pt-4; }
+  .spk-dialog { @apply m-auto max-h-[calc(100dvh-2rem)] w-[min(38rem,calc(100%-2rem))] border-4 border-double border-ink bg-panel p-6 text-ink backdrop:bg-black/60; }
+  .spk-dialog[open] { @apply grid gap-4; }
+  .spk-dialog form { @apply grid gap-4; }
+
+  .spk-stat { @apply border-y border-line py-4 text-center; }
+  .spk-stat strong { @apply block font-display text-5xl leading-none font-bold; }
+  .spk-stat span { @apply text-base text-muted italic; }
+  .spk-chart { @apply grid gap-3; }
+  .spk-badge { @apply text-sm tracking-wider text-accent uppercase; }
+  /* Newspapers print names, not initials. */
+  .spk-avatar { @apply hidden; }
+
+  .spk-alert { @apply border-y-2 border-line px-4 py-3 text-center; }
+  .spk-alert--success { @apply border-success text-success; }
+  .spk-alert--danger { @apply border-danger text-danger; }
+
+  .spk-icon { @apply inline-block size-[1em] bg-current; mask: var(--icon) center / contain no-repeat; }
+  .spk-visually-hidden { @apply sr-only; }
+  .spk-skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:bg-panel focus:p-4; }
+  .spk-theme-picker { @apply flex items-center gap-2; }
+  .spk-theme-picker .spk-select { @apply mt-0 w-auto py-1; }
+}
