@@ -29,11 +29,11 @@ public sealed class ReactDemoTests
 
     [TestMethod]
     [DataRow("/react/bootstrap/", "make-bold")]
-    [DataRow("/react/tailwind/", "make-bold-tailwind")]
+    [DataRow("/react/tailwind/", "make-bold-cards")]
     [DataRow("/react/bootstrap", "make-bold")]
-    [DataRow("/react/tailwind", "make-bold-tailwind")]
+    [DataRow("/react/tailwind", "make-bold-cards")]
     [DataRow("/react/bootstrap/directory", "make-bold")]
-    [DataRow("/react/tailwind/directory", "make-bold-tailwind")]
+    [DataRow("/react/tailwind/directory", "make-bold-cards")]
     public async Task OldReactAddresses_LeadToTheAppWithAThemeFromThatFramework(string path, string theme)
     {
         await using var factory = CreateFactory();
@@ -66,8 +66,8 @@ public sealed class ReactDemoTests
     [DataRow("/react", null, "make-bold")]
     [DataRow("/react/", null, "make-bold")]
     [DataRow("/react/?theme=sketchy", null, "sketchy")]
-    [DataRow("/react/", "make-bold-tailwind", "make-bold-tailwind")]
-    [DataRow("/react/?theme=sketchy", "make-bold-tailwind", "sketchy")]
+    [DataRow("/react/", "make-bold-cards", "make-bold-cards")]
+    [DataRow("/react/?theme=sketchy", "make-bold-cards", "sketchy")]
     [DataRow("/react/?theme=../../appsettings", null, "make-bold")]
     [DataRow("/react/?theme=%22%3E%3Cscript%3E", "sketchy", "sketchy")]
     [DataRow("/react/", "unknown", "make-bold")]

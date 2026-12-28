@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using WebSpark.Bootswatch.Services;
+using WebSpark.TailwindThemes;
 
 namespace UISampleSpark.UI.Themes;
 
@@ -23,7 +23,7 @@ public sealed record SpkTheme(string Id, string Name, string Framework, string H
 
 /// <summary>
 /// The themes on offer. Bootstrap themes come from the WebSpark.Bootswatch package and Tailwind themes from
-/// <c>client/themes</c>. Offer only themes that pass the contrast checks in the browser tests.
+/// WebSpark.TailwindThemes. Offer only themes that pass the contrast checks in the browser tests.
 /// </summary>
 public sealed class SpkThemeCatalog
 {
@@ -34,16 +34,14 @@ public sealed class SpkThemeCatalog
     public const string BootstrapDefault = "make-bold";
 
     /// <summary>Where the old Tailwind demo address leads.</summary>
-    public const string TailwindDefault = "make-bold-tailwind";
+    public const string TailwindDefault = "make-bold-cards";
 
     /// <summary>Builds the list once.</summary>
-    /// <param name="packaged">The package's themes.</param>
-    /// <param name="versions">Adds a content hash to this site's stylesheet URLs, so browsers fetch changed files.</param>
+    /// <param name="packaged">The Bootstrap themes.</param>
     /// <exception cref="InvalidOperationException">The package has no <c>spk-</c> stylesheet for a theme.</exception>
-    public SpkThemeCatalog(StyleCache packaged, IFileVersionProvider versions)
+    public SpkThemeCatalog(StyleCache packaged)
     {
         ArgumentNullException.ThrowIfNull(packaged);
-        ArgumentNullException.ThrowIfNull(versions);
 
         SpkTheme Bootstrap(string id, string name, string source)
         {
@@ -55,21 +53,15 @@ public sealed class SpkThemeCatalog
 
         SpkTheme Bootswatch(string id, string name) =>
             Bootstrap(id, name, $"https://github.com/thomaspark/bootswatch/tree/v5/dist/{id}");
-        SpkTheme Tailwind(string id, string name, string intent) => new(id, name, SpkTheme.Tailwind,
-            versions.AddFileVersionToPath(PathString.Empty, $"/react/themes/{id}.css"), intent,
-            $"https://github.com/MakeBoldSolutions/UISampleSpark/tree/main/client/themes/{id}");
+        static SpkTheme Tailwind(TailwindTheme theme) => new(theme.Slug, theme.Name, SpkTheme.Tailwind, theme.Url,
+            $"{theme.Description}.", $"https://github.com/MakeBoldSolutions/NuGet/tree/main/eng/themes/tailwind/{theme.Slug}");
 
         Themes =
         [
             Bootstrap(BootstrapDefault, "Make Bold", "https://github.com/MakeBoldSolutions/NuGet/tree/main/eng/themes/custom/make-bold"),
             Bootswatch("brite", "Brite"),
             Bootswatch("sketchy", "Sketchy"),
-            Tailwind(TailwindDefault, "Make Bold (cards)",
-                "The Make Bold brand with a card layout. It shows that a stylesheet alone can turn a table into cards."),
-            Tailwind("blueprint", "Blueprint",
-                "A dense drafting-sheet layout. It shows that a stylesheet alone can move the header into a sidebar."),
-            Tailwind("gazette", "Gazette",
-                "A printed newspaper. It shows that a stylesheet alone can turn table rows into entries set in two columns."),
+            .. TailwindThemeCatalog.All.Select(Tailwind),
         ];
     }
 

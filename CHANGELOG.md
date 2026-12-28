@@ -42,6 +42,8 @@ built on the Make Bold Solutions design system.
   theme was built.
 - **Two more Tailwind themes**: Blueprint turns the header into a sidebar, and Gazette sets the employee table
   as a newspaper. The garden now offers three Bootstrap and three Tailwind themes.
+- **Themes come from packages**: the Tailwind themes moved to the new `WebSpark.TailwindThemes` package. This site
+  now uses version 5.5.0 of both theme packages.
 - **CSS Garden menu item**: the garden has its own link in the site header.
 - **Dark mode without JavaScript**: garden pages follow the system setting when scripts are off. This uses
   `WebSpark.Bootswatch` 5.4.1.

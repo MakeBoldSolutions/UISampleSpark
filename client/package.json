@@ -11,8 +11,8 @@
   },
   "scripts": {
     "dev": "vite --config apps/directory/vite.config.ts",
-    "build": "npm run build:themes && vite build --config apps/directory/vite.config.ts",
-    "build:themes": "node themes/build.mjs",
+    "build": "npm run clean && vite build --config apps/directory/vite.config.ts",
+    "clean": "node --input-type=commonjs -e \"require('node:fs').rmSync('../UISampleSpark.UI/wwwroot/react', { recursive: true, force: true })\"",
     "type-check": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -24,7 +24,6 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.2",
-    "@tailwindcss/cli": "4.3.5",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.3",

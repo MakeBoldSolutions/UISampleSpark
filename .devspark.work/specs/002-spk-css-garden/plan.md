@@ -12,7 +12,7 @@ participants:
 # Implementation Plan: SPK CSS Garden
 
 **Branch**: `main` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
-**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 5 are done. The analyze and critic gates have not run.
+**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 5 are done. In phase 6, the six themes, the menu item and the move to `WebSpark.TailwindThemes` 5.5.0 are done. The analyze and critic gates have not run.
 
 ## Summary
 
@@ -144,4 +144,4 @@ ADR-004, ADR-005 and the shared React guide were added today and are in `.knowle
 
 ## Next step
 
-Start phase 6.
+Deploy, then check every success criterion on the live site.

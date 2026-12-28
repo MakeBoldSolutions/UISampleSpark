@@ -20,6 +20,8 @@ async function addDepartment(page: Page, name: string) {
 const markup = (page: Page) => page.evaluate(() => {
   const copy = document.body.cloneNode(true) as HTMLElement;
   copy.querySelectorAll('[name=__RequestVerificationToken]').forEach(item => item.remove());
+  // Other tests add departments while this runs.
+  copy.querySelector('#Department')?.replaceChildren();
   copy.querySelectorAll('option[selected]').forEach(item => item.removeAttribute('selected'));
   return copy.innerHTML;
 });
@@ -90,7 +92,7 @@ test('deleting opens a dialog that closes with Escape and returns focus', async 
 test('picking a theme keeps typed text and carries over to React', async ({ page }) => {
   await page.goto('/Garden/Employees/Create?theme=brite');
   await page.getByLabel('Full name', { exact: true }).fill('Half typed');
-  for (const theme of ['make-bold-tailwind', 'sketchy']) {
+  for (const theme of ['make-bold-cards', 'sketchy']) {
     await page.getByLabel('Theme', { exact: true }).selectOption(theme);
     await expect(page.locator('#spk-theme')).toHaveAttribute('data-theme', theme);
     await expect(page.locator('link[data-theme]')).toHaveCount(1);
@@ -126,7 +128,7 @@ const screens: { name: string; path: string; live?: boolean }[] = [
   { name: 'department-missing', path: '/Departments/Details/999999' },
   { name: 'themes', path: '/Themes' },
   { name: 'theme-bootstrap', path: '/Themes/sketchy' },
-  { name: 'theme-tailwind', path: '/Themes/make-bold-tailwind' },
+  { name: 'theme-tailwind', path: '/Themes/make-bold-cards' },
   { name: 'theme-missing', path: '/Themes/none' },
 ];
 

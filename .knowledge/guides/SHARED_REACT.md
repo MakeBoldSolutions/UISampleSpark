@@ -25,21 +25,19 @@ A theme is one stylesheet for the `spk-` classes. `SpkThemeCatalog.cs` lists the
 | Framework | Source | Served from |
 | --- | --- | --- |
 | Bootstrap | The `WebSpark.Bootswatch` package. Make changes in the MakeBoldSolutions/NuGet repository. | `/_content/WebSpark.Bootswatch/themes/<id>/spk.min.css` |
-| Tailwind CSS | `client/themes/<id>/theme.css`, with a README that states its intent | `/react/themes/<id>.css` |
+| Tailwind CSS | The `WebSpark.TailwindThemes` package, from the same repository | `/_content/WebSpark.TailwindThemes/themes/<id>/spk.min.css` |
 
-The package also holds the contract: every `spk-` class and `--spk-` variable, at `/_content/WebSpark.Bootswatch/themes/spk-contract.json`. Tests fail if a theme misses part of it, or if the app uses a class that is not in it.
+Both packages also hold the same contract: every `spk-` class and `--spk-` variable, in `themes/spk-contract.json`. Tests fail if a theme misses part of it, or if the app uses a class that is not in it.
 
 ASP.NET Core adds the theme's stylesheet link when it serves `/react/`, so the page is styled from the first paint. `?theme=` wins over the `spk-theme` cookie, and unknown names are ignored. The picker swaps the stylesheet without a reload.
 
 The server-rendered pages in `UISampleSpark.UI/Pages/Garden` use the same classes, themes and cookie. They work without JavaScript, and then light or dark follows the system setting. Every theme must therefore repeat its dark tokens in `@media (prefers-color-scheme: dark)` for `:root:not([data-bs-theme])`. Write their form fields by hand, because ASP.NET's input and validation tag helpers add class names that are not in the contract.
 
-To add a Tailwind theme:
+To add a theme:
 
-1. Copy a folder in `client/themes/` and change its styles and README. The folder name is the theme id.
-2. Add it to `SpkThemeCatalog.cs` and `client/tests/themes.ts`.
-3. Run the browser tests. They check contrast in light and dark, keyboard focus and small screens.
-
-To add a Bootstrap theme from the package, do steps 2 and 3.
+1. Make it in the MakeBoldSolutions/NuGet repository. See `eng/themes/README.md` there. Release the package, then update it here.
+2. Tailwind themes appear in the picker by themselves. Add a Bootstrap theme to `SpkThemeCatalog.cs`.
+3. Add the theme's id to `client/tests/themes.ts` and run the browser tests. They check contrast in light and dark, keyboard focus and small screens.
 
 Employee data uses a thirty-second in-memory cache, never localStorage. Mutations invalidate it and update the view from the .NET response. Refresh refetches the directory. The intentional `mbs-theme` preference is shared with the existing host; no utility scans or clears another application's storage.
 
@@ -53,7 +51,7 @@ From the repository root:
 dotnet run --project UISampleSpark.UI --no-launch-profile --urls http://localhost:5080
 ```
 
-The normal .NET build installs the workspace from its lockfile and builds the themes and the app. Open `http://localhost:5080/react/`. Existing API-key settings still apply; the .NET host supplies its existing HttpOnly demo cookie. Use HTTPS when API-key protection is enabled.
+The normal .NET build installs the workspace from its lockfile and builds the app. Open `http://localhost:5080/react/`. Existing API-key settings still apply; the .NET host supplies its existing HttpOnly demo cookie. Use HTTPS when API-key protection is enabled.
 
 For frontend hot reload, run .NET and then, from `client/`:
 

@@ -27,7 +27,7 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: Object.fromEntries(['/api', '/_content', '/react/themes', '/fonts', '/images']
+    proxy: Object.fromEntries(['/api', '/_content', '/fonts', '/images']
       .map(path => [path, { target: server, changeOrigin: true }])),
   },
 });
