@@ -1,0 +1,5 @@
+@model string
+@if (!string.IsNullOrEmpty(Model))
+{
+    <p role="status" class="spk-alert spk-alert--success">@Model</p>
+}

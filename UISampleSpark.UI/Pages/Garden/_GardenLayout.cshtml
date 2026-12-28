@@ -1,0 +1,65 @@
+@inject SpkThemeCatalog Catalog
+@{
+    var theme = Catalog.Select(Context);
+    Context.Response.Headers.CacheControl = "no-cache";
+    Context.Response.Headers.Vary = "Cookie";
+    bool onEmployees = Context.Request.Path.StartsWithSegments("/Garden/Employees", StringComparison.OrdinalIgnoreCase);
+}
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] | CSS Garden | UISampleSpark</title>
+    <meta name="description" content="Server-rendered employee pages that you can restyle with Bootstrap and Tailwind themes." />
+    <link rel="icon" href="/favicon.ico" />
+    <script>
+        (function () {
+            var mode;
+            try { mode = localStorage.getItem('mbs-theme'); } catch { /* Use the system setting. */ }
+            if (mode !== 'light' && mode !== 'dark') mode = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-bs-theme', mode);
+        })();
+    </script>
+    <link id="spk-theme" rel="stylesheet" data-theme="@theme.Id" href="@theme.Href" />
+    <script src="/js/garden.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <div class="spk-shell">
+        <a class="spk-skip-link" href="#main">Skip to content</a>
+        <header class="spk-header">
+            <a href="/" class="spk-brand"><img src="/images/brand/logo-mark.svg" width="40" height="22" alt="" />UISampleSpark</a>
+            <nav aria-label="Garden" class="spk-nav">
+                <a href="/Garden/Employees" aria-current="@(onEmployees ? "page" : null)">Employees</a>
+                <a href="/react/">React version</a>
+            </nav>
+            <div class="spk-toolbar">
+                <form method="get" action="@Context.Request.Path" class="spk-theme-picker" data-theme-picker>
+                    <label class="spk-label" for="theme">Theme</label>
+                    <select id="theme" name="theme" class="spk-select">
+                        @foreach (var framework in Catalog.Themes.GroupBy(item => item.Framework))
+                        {
+                            <optgroup label="@framework.Key">
+                                @foreach (var item in framework)
+                                {
+                                    <option value="@item.Id" data-href="@item.Href" selected="@(item == theme)">@item.Name</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                    @if (ViewData["PageNumber"] is int pageNumber)
+                    {
+                        <input type="hidden" name="pageNumber" value="@pageNumber" />
+                    }
+                    <noscript><button type="submit" class="spk-btn spk-btn--small">Apply</button></noscript>
+                </form>
+                <button type="button" class="spk-btn spk-btn--small" data-mode-toggle hidden>Dark mode</button>
+            </div>
+        </header>
+        <main id="main" class="spk-main">
+            @RenderBody()
+        </main>
+        <footer class="spk-footer"><span>UISampleSpark · A Make Bold Spark project</span><span>Educational sample · Data resets when the server restarts</span></footer>
+    </div>
+</body>
+</html>

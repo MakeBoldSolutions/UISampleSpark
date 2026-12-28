@@ -52,15 +52,29 @@ public sealed class SpkThemeCatalog
     public IReadOnlyList<SpkTheme> Themes { get; }
 
     /// <summary>
-    /// Picks the theme for a request: <c>?theme=</c>, then the cookie, then the default. Names that are not
-    /// in <see cref="Themes"/> are ignored, so request text never reaches a path.
+    /// Picks the theme for a request: <c>?theme=</c>, then the cookie, then the default. A theme from
+    /// <c>?theme=</c> is saved in the cookie, so the choice also works without JavaScript. Names that are not
+    /// in <see cref="Themes"/> are ignored, so request text never reaches a path or the cookie.
     /// </summary>
-    /// <param name="request">The current request.</param>
+    /// <param name="context">The current request.</param>
     /// <returns>A theme from <see cref="Themes"/>.</returns>
-    public SpkTheme Select(HttpRequest request)
+    public SpkTheme Select(HttpContext context)
     {
-        ArgumentNullException.ThrowIfNull(request);
-        return Find(request.Query["theme"]) ?? Find(request.Cookies[CookieName]) ?? Themes[0];
+        ArgumentNullException.ThrowIfNull(context);
+        if (Find(context.Request.Query["theme"]) is { } requested)
+        {
+            // Scripts write this cookie too, so it cannot be HttpOnly. It holds only a theme name.
+            context.Response.Cookies.Append(CookieName, requested.Id, new CookieOptions
+            {
+                MaxAge = TimeSpan.FromDays(365),
+                SameSite = SameSiteMode.Lax,
+                Secure = context.Request.IsHttps,
+                IsEssential = true
+            });
+            return requested;
+        }
+
+        return Find(context.Request.Cookies[CookieName]) ?? Themes[0];
     }
 
     private SpkTheme? Find(string? id) =>

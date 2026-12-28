@@ -1,0 +1,21 @@
+@page "{id:int}"
+@model DeleteModel
+@if (Model.Employee is null)
+{
+    <partial name="_Missing" />
+    return;
+}
+@{
+    ViewData["Title"] = "Delete employee";
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">Employees</p>
+    <h1 class="spk-title">Delete employee?</h1>
+    <p class="spk-lead">Remove <strong>@Model.Employee.Name</strong> from the shared directory? This affects every demo.</p>
+</section>
+<form method="post" class="spk-toolbar">
+    <div class="spk-actions">
+        <a class="spk-btn" asp-page="Details" asp-route-id="@Model.Employee.Id">Cancel</a>
+        <button type="submit" class="spk-btn spk-btn--danger">Delete employee</button>
+    </div>
+</form>

@@ -1,0 +1,16 @@
+@page "{id:int}"
+@model EditModel
+@if (Model.Employee is null)
+{
+    <partial name="_Missing" />
+    return;
+}
+@{
+    ViewData["Title"] = "Edit employee";
+}
+<section class="spk-section">
+    <p class="spk-eyebrow">Employees</p>
+    <h1 class="spk-title">Edit employee</h1>
+    <p class="spk-lead">Changes appear in every demo on this site.</p>
+</section>
+<partial name="_EmployeeForm" model="Model" />

@@ -51,7 +51,7 @@ The two compiled React demos become one app that works with every theme. Bootstr
 | P3 | Which layout does the React list use? The demos use a table and cards today. | A table. Themes may show the rows as cards through CSS. |
 | P4 | Which themes are in the first release? | Bootstrap: Make Bold and two stock themes. Tailwind: Make Bold and two custom themes. |
 | P5 | Where does the garden appear in the menu? | As its own item, because it compares styling and not ways to build the app. |
-| P6 | Where do Tailwind themes live? | In this repository. The package is for Bootstrap themes. |
+| P6 | Where do Tailwind themes live? | In this repository until phase 6. Then they move to their own NuGet package, separate from `WebSpark.Bootswatch` (changed 2026-12-27). |
 
 ## Rationale Summary
 

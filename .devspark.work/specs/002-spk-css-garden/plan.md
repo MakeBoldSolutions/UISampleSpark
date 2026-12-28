@@ -12,7 +12,7 @@ participants:
 # Implementation Plan: SPK CSS Garden
 
 **Branch**: `main` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
-**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 2 are done, and phase 3 is built. The analyze and critic gates have not run.
+**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 4 are done. The analyze and critic gates have not run.
 
 ## Summary
 
@@ -28,7 +28,7 @@ Start with React, because the current app already has the tables, forms and dial
 | **3. React release** | UISampleSpark | Use package 5.4.0. Add the theme catalog, cookie, `?theme=`, picker, redirects and contract tests. Run the browser tests under both frameworks. Update the copy to ten patterns. | The two old apps are gone and no feature is lost | FR-002, 003, 015, 019, 021 to 025, 027, 030 |
 | **4. Garden employees** | UISampleSpark | Add the garden layout and server-rendered employee pages with their own form model. Add the total count to the service. | The full cycle passes with JavaScript off | FR-006 to 009 |
 | **5. Departments, dashboard and theme pages** | UISampleSpark | Add departments, stats, a server-rendered chart and `/Garden/Themes/{name}`. | Headcount matches the employee total | FR-006, 026 |
-| **6. Themes and release** | Both | Finish three themes per framework. Run accessibility and 360 px checks on every screen. Add the menu item, changelog and deployment checks. | Every success criterion passes on the live site | FR-020, 028, 029 |
+| **6. Themes and release** | Both | Finish three themes per framework. Move the Tailwind themes to their own NuGet package, and give the contract one home that both packages use. Run accessibility and 360 px checks on every screen. Add the menu item, changelog and deployment checks. | Every success criterion passes on the live site | FR-020, 028, 029 |
 
 Phase 3 can go live on its own.
 
@@ -144,4 +144,9 @@ ADR-004, ADR-005 and the shared React guide were added today and are in `.knowle
 
 ## Next step
 
-Release phase 3, then start phase 4.
+Start phase 5.
+
+Open items for the next `WebSpark.Bootswatch` release:
+
+- FR-023: without JavaScript, pages always use light colors. The themes need dark rules for `prefers-color-scheme` when `data-bs-theme` is not set.
+- Brite animates its buttons even when the visitor asks for reduced motion.

@@ -1,0 +1,31 @@
+@page "{id:int}"
+@model DetailsModel
+@if (Model.Employee is not { } employee)
+{
+    <partial name="_Missing" />
+    return;
+}
+@{
+    ViewData["Title"] = employee.Name;
+}
+<partial name="_Notice" model="Model.Notice" />
+<section class="spk-section">
+    <p class="spk-eyebrow">Employee @employee.Id</p>
+    <h1 class="spk-title">@employee.Name</h1>
+</section>
+<section class="spk-card" aria-label="Employee details">
+    <ul class="spk-list">
+        <li><span>Department</span><span class="spk-badge">@(string.IsNullOrEmpty(employee.DepartmentName) ? "Unassigned" : employee.DepartmentName)</span></li>
+        <li><span>Location</span><strong>@employee.State, @employee.Country</strong></li>
+        <li><span>Age</span><strong>@employee.Age</strong></li>
+        <li><span>Gender</span><strong>@employee.GenderName</strong></li>
+    </ul>
+    <div class="spk-toolbar">
+        <a class="spk-link" asp-page="Index">All employees</a>
+        <div class="spk-actions">
+            <a class="spk-btn" asp-page="Delete" asp-route-id="@employee.Id" data-delete="@employee.Name">Delete</a>
+            <a class="spk-btn spk-btn--primary" asp-page="Edit" asp-route-id="@employee.Id">Edit</a>
+        </div>
+    </div>
+</section>
+<partial name="_DeleteDialog" />

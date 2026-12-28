@@ -1,0 +1,11 @@
+@* Opened by garden.js from any link with data-delete. Without JavaScript, those links open the Delete page. *@
+<dialog id="delete-dialog" class="spk-dialog" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete employee?</h2>
+    <p>Remove <strong data-delete-name></strong> from the shared directory? This affects every demo.</p>
+    <form method="post">
+        <div class="spk-actions">
+            <button type="button" class="spk-btn" data-delete-cancel>Cancel</button>
+            <button type="submit" class="spk-btn spk-btn--danger">Delete employee</button>
+        </div>
+    </form>
+</dialog>

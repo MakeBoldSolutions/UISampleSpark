@@ -1,0 +1,74 @@
+@page
+@model UISampleSpark.UI.Pages.Garden.Employees.IndexModel
+@{
+    ViewData["Title"] = "Employees";
+    ViewData["PageNumber"] = Model.PageNumber;
+}
+<partial name="_Notice" model="Model.Notice" />
+<section class="spk-section">
+    <p class="spk-eyebrow">CSS Garden · Server-rendered</p>
+    <h1 class="spk-title">Plain HTML. Any theme.</h1>
+    <p class="spk-lead">ASP.NET Core writes these pages with the same class names as the React app, so the same themes work on both.</p>
+</section>
+<section class="spk-card" aria-labelledby="list-title">
+    <div class="spk-toolbar">
+        <h2 id="list-title">Employees</h2>
+        <a class="spk-btn spk-btn--primary" asp-page="Create">+ Add employee</a>
+    </div>
+    @if (Model.Employees.Count == 0)
+    {
+        <p class="spk-empty">There are no employees yet.</p>
+    }
+    else
+    {
+        <div class="spk-scroll">
+            <table class="spk-table" role="table" aria-labelledby="list-title">
+                <thead role="rowgroup">
+                    <tr role="row">
+                        <th scope="col" role="columnheader">Employee</th>
+                        <th scope="col" role="columnheader">Department</th>
+                        <th scope="col" role="columnheader">Location</th>
+                        <th scope="col" role="columnheader">Age</th>
+                        <th scope="col" role="columnheader">Actions</th>
+                    </tr>
+                </thead>
+                <tbody role="rowgroup">
+                    @foreach (var employee in Model.Employees)
+                    {
+                        <tr role="row" class="spk-row">
+                            <th scope="row" role="rowheader" data-label="Employee"><a class="spk-link" asp-page="Details" asp-route-id="@employee.Id">@employee.Name</a><span class="spk-muted">ID @employee.Id</span></th>
+                            <td role="cell" data-label="Department"><span class="spk-badge">@(string.IsNullOrEmpty(employee.DepartmentName) ? "Unassigned" : employee.DepartmentName)</span></td>
+                            <td role="cell" data-label="Location">@employee.State, @employee.Country</td>
+                            <td role="cell" data-label="Age">@employee.Age</td>
+                            <td role="cell" data-label="Actions">
+                                <div class="spk-actions">
+                                    <a class="spk-btn spk-btn--small" asp-page="Edit" asp-route-id="@employee.Id" aria-label="Edit @employee.Name">Edit</a>
+                                    <a class="spk-btn spk-btn--small" asp-page="Delete" asp-route-id="@employee.Id" aria-label="Delete @employee.Name" data-delete="@employee.Name">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    <div class="spk-toolbar">
+        <span class="spk-muted">@Model.Total employees · Page @Model.PageNumber of @Model.PageCount</span>
+        <nav aria-label="Employee pages" class="spk-pager">
+            @if (Model.PageNumber > 1)
+            {
+                <a class="spk-btn spk-btn--small" rel="prev" asp-page="Index" asp-route-pageNumber="@(Model.PageNumber - 1)">Previous</a>
+            }
+            @if (Model.PageNumber < Model.PageCount)
+            {
+                <a class="spk-btn spk-btn--small" rel="next" asp-page="Index" asp-route-pageNumber="@(Model.PageNumber + 1)">Next</a>
+            }
+        </nav>
+    </div>
+</section>
+<section class="spk-section">
+    <p class="spk-eyebrow">How this pattern works</p>
+    <h2>Links and forms do the work.</h2>
+    <p class="spk-muted">Razor Pages render every screen on the server, and the server checks every form. Everything works without JavaScript. When it is on, a small script switches themes without a reload and confirms deletes in a dialog.</p>
+</section>
+<partial name="_DeleteDialog" />

@@ -57,6 +57,16 @@ public sealed class EmployeeDatabaseServiceTests : IDisposable
         Assert.AreEqual(emp1.Name, namelist[0]);
     }
     [TestMethod]
+    public async Task CountEmployeesAsync_CountsEveryPage()
+    {
+        int before = await employeeService!.CountEmployeesAsync(ct).ConfigureAwait(true);
+
+        await employeeService.AddMultipleEmployeesAsync(["Count1", "Count2", "Count3"]).ConfigureAwait(true);
+
+        Assert.AreEqual(before + 3, await employeeService.CountEmployeesAsync(ct).ConfigureAwait(true));
+    }
+
+    [TestMethod]
     public async Task DeleteAsync_ExpectedBehavior()
     {
         // Arrange

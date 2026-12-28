@@ -27,7 +27,7 @@ public static class SpkThemeDocument
 
         using var reader = new StreamReader(file.CreateReadStream());
         string html = await reader.ReadToEndAsync(context.RequestAborted).ConfigureAwait(false);
-        SpkTheme current = catalog.Select(context.Request);
+        SpkTheme current = catalog.Select(context);
         string head = $"""
             <link id="spk-theme" rel="stylesheet" data-theme="{current.Id}" href="{HtmlEncoder.Default.Encode(current.Href)}" />
               <script id="spk-themes" type="application/json">{JsonSerializer.Serialize(catalog.Themes, JsonSerializerOptions.Web)}</script>

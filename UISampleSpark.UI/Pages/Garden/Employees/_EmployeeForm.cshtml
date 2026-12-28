@@ -1,0 +1,65 @@
+@model EmployeeFormPageModel
+@{
+    // ASP.NET's input and validation tag helpers add their own class names, so the fields are written by hand.
+    string? ErrorFor(string field) => ViewData.ModelState[$"Form.{field}"]?.Errors.FirstOrDefault()?.ErrorMessage;
+    string? firstError = new[] { "Name", "State", "Country", "Age", "Department", "Gender" }.FirstOrDefault(field => ErrorFor(field) is not null);
+    var general = ViewData.ModelState[string.Empty]?.Errors.FirstOrDefault()?.ErrorMessage;
+
+    void Error(string field)
+    {
+        if (ErrorFor(field) is { } message)
+        {
+            <p id="@field-error" class="spk-error">@message</p>
+        }
+    }
+
+    void Input(string field, string label, string css, string type, string? autocomplete)
+    {
+        <div class="@css">
+            <label class="spk-label" for="@field">@label</label>
+            <input id="@field" name="Form.@field" type="@type" class="spk-input" value="@Html.Value($"Form.{field}")" autocomplete="@autocomplete"
+                   aria-invalid="@(ErrorFor(field) is null ? "false" : "true")" aria-describedby="@(ErrorFor(field) is null ? null : $"{field}-error")" autofocus="@(field == firstError)" />
+            @{ Error(field); }
+        </div>
+    }
+
+    async Task Select(string field, string label, string? empty, IEnumerable<(string Value, string Text)> choices)
+    {
+        string current = Html.Value($"Form.{field}");
+        <div class="spk-field">
+            <label class="spk-label" for="@field">@label</label>
+            <select id="@field" name="Form.@field" class="spk-select"
+                    aria-invalid="@(ErrorFor(field) is null ? "false" : "true")" aria-describedby="@(ErrorFor(field) is null ? null : $"{field}-error")" autofocus="@(field == firstError)">
+                @if (empty is not null)
+                {
+                    <option value="">@empty</option>
+                }
+                @foreach (var (value, text) in choices)
+                {
+                    <option value="@value" selected="@(value == current)">@text</option>
+                }
+            </select>
+            @{ Error(field); }
+        </div>
+    }
+}
+@if (general is not null || firstError is not null)
+{
+    <p role="alert" class="spk-alert spk-alert--danger">@(general ?? "The employee was not saved. Check the marked fields.")</p>
+}
+<form method="post" novalidate class="spk-card">
+    <div class="spk-form">
+        @{
+            Input("Name", "Full name", "spk-field spk-field--wide", "text", "name");
+            Input("State", "State / region", "spk-field", "text", "address-level1");
+            Input("Country", "Country", "spk-field", "text", "country-name");
+            Input("Age", "Age", "spk-field", "number", null);
+            await Select("Department", "Department", "Choose a department", Model.Departments.Select(item => (item.Id.ToString(System.Globalization.CultureInfo.InvariantCulture), item.Name)));
+            await Select("Gender", "Gender", null, Enum.GetNames<GenderEnum>().Select(name => (name, name)));
+        }
+    </div>
+    <div class="spk-actions">
+        <a class="spk-btn" asp-page="/Garden/Employees/Index">Cancel</a>
+        <button type="submit" class="spk-btn spk-btn--primary">Save employee</button>
+    </div>
+</form>

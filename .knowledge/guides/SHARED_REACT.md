@@ -31,6 +31,8 @@ The package also holds the contract: every `spk-` class and `--spk-` variable, a
 
 ASP.NET Core adds the theme's stylesheet link when it serves `/react/`, so the page is styled from the first paint. `?theme=` wins over the `spk-theme` cookie, and unknown names are ignored. The picker swaps the stylesheet without a reload.
 
+The server-rendered pages in `UISampleSpark.UI/Pages/Garden` use the same classes, themes and cookie. They work without JavaScript, but always show light colors when it is off. Write their form fields by hand, because ASP.NET's input and validation tag helpers add class names that are not in the contract.
+
 To add a Tailwind theme:
 
 1. Copy a folder in `client/themes/` and change its styles and README. The folder name is the theme id.

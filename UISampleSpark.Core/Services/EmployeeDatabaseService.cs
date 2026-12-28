@@ -108,6 +108,9 @@ public partial class EmployeeDatabaseService : IEmployeeService
         return await _context.Employees.CountAsync().ConfigureAwait(false);
     }
 
+    /// <inheritdoc />
+    public Task<int> CountEmployeesAsync(CancellationToken token) => _context.Employees.CountAsync(token);
+
     public async Task<EmployeeResponse> DeleteAsync(int id, CancellationToken ct)
     {
         if (id <= 0)

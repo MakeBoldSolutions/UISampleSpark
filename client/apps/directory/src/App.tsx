@@ -55,6 +55,7 @@ export function App() {
       <a href="/" className="spk-brand"><img src="/images/brand/logo-mark.svg" width="40" height="22" alt="" />UISampleSpark</a>
       <nav aria-label="Demo navigation" className="spk-nav">
         <a href="/react/" aria-current="page">React + themes</a>
+        <a href="/Garden/Employees">Server version</a>
         <a href="/EmployeeReact">React basics</a>
       </nav>
       <div className="spk-toolbar">

@@ -35,6 +35,8 @@ built on the Make Bold Solutions design system.
 - **One React app with themes**: `/react/` replaces the separate Bootstrap and Tailwind React apps. The same
   HTML works with Make Bold, Brite and Sketchy (Bootstrap, from `WebSpark.Bootswatch` 5.4.0) and with a
   Make Bold card layout (Tailwind CSS). The old addresses redirect. The site now shows ten patterns.
+- **CSS Garden employee pages**: `/Garden/Employees` lists, shows, adds, edits and deletes employees in
+  server-rendered pages that use the same themes as the React app. They work without JavaScript.
 - **API request limit**: The limit of 100 requests a minute can be changed with `RateLimiting:RequestsPerMinute`.
 
 #### Removed

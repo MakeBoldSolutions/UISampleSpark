@@ -11,6 +11,14 @@ public interface IEmployeeService
     /// <param name="namelist"></param>
     /// <returns></returns>
     Task<int> AddMultipleEmployeesAsync(string?[]? namelist);
+
+    /// <summary>
+    /// Counts every employee, so that a page of employees can show how many there are.
+    /// </summary>
+    /// <param name="token">The cancellation token.</param>
+    /// <returns>The number of employees.</returns>
+    Task<int> CountEmployeesAsync(CancellationToken token);
+
     /// <summary>
     /// Deletes the asynchronous.
     /// </summary>

@@ -29,6 +29,12 @@ public partial class EmployeeDatabaseClient : IEmployeeClient
         return await service.AddMultipleEmployeesAsync(namelist).ConfigureAwait(false);
     }
 
+    /// <inheritdoc />
+    public async Task<int> CountEmployeesAsync(CancellationToken token)
+    {
+        return await service.CountEmployeesAsync(token).ConfigureAwait(false);
+    }
+
     public async Task<EmployeeResponse> DeleteAsync(int id, CancellationToken token)
     {
         LogDeletingEmployee(_logger, id);
