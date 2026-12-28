@@ -10,9 +10,9 @@ A .NET 11 (ASP.NET Core) application exploring multiple front-end technologies f
 ---
 ## About
 
-UISampleSpark demonstrates the same employee directory through eleven implementations within one ASP.NET Core application: MVC, Razor Pages, jQuery AJAX, jQuery SPA, vanilla JavaScript, React via CDN, Vue, htmx, Blazor, and compiled React applications using Bootstrap and Tailwind. The compiled React applications support employee and department CRUD through the shared .NET API. Departments with assigned employees cannot be deleted.
+UISampleSpark demonstrates the same employee directory through ten implementations within one ASP.NET Core application: MVC, Razor Pages, jQuery AJAX, jQuery SPA, vanilla JavaScript, React via CDN, Vue, htmx, Blazor, and a compiled React application with interchangeable Bootstrap and Tailwind themes. The compiled React application supports employee and department CRUD through the shared .NET API. Departments with assigned employees cannot be deleted.
 
-The compiled React applications share TypeScript API clients, runtime validation, caching, and React hooks. All their data requests go through the .NET API, including third-party integrations. See the [shared React guide](.knowledge/guides/SHARED_REACT.md) for architecture and development commands.
+The compiled React application is built from shared packages: a TypeScript API client, runtime validation, caching, and React hooks. All its data requests go through the .NET API, including third-party integrations. See the [shared React guide](.knowledge/guides/SHARED_REACT.md) for architecture and development commands.
 
 Live site: [ui.makeboldspark.com](https://ui.makeboldspark.com)
 
@@ -50,8 +50,7 @@ See the [CHANGELOG](CHANGELOG.md) for the full milestone timeline, and open `rep
   - Razor Pages — page-centric model (`/EmployeeRazor`)
   - Single Page Application (SPA) — JavaScript/AJAX with DataTables and REST API (`/EmployeeSinglePage`)
   - React SPA — component-based UI with React 18, hooks, and Fetch API (`/EmployeeReact`)
-  - React + Bootstrap — compiled React 19/TypeScript table and form presentation (`/react/bootstrap/`)
-  - React + Tailwind — compiled React 19/TypeScript card presentation with semantic tokens (`/react/tailwind/`)
+  - React + themes — compiled React 19/TypeScript app whose HTML stays the same across Bootstrap and Tailwind themes (`/react/`)
   - Vue SPA — reactive UI with Vue 3 Composition API (`/EmployeeVue`)
   - htmx — server-driven hypermedia with HTML-over-the-wire (`/EmployeeHtmx`)
   - Blazor Server — real-time C# components via SignalR (`/EmployeeBlazor`)

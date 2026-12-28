@@ -5,7 +5,7 @@ target_workflow: specify-full
 required_artifacts: spec, plan, tasks
 recommended_next_step: plan
 required_gates: checklist, analyze, critic
-depends_on: ["MakeBoldSolutions/NuGet: WebSpark.Bootswatch 5.4.0 (planned)"]
+depends_on: ["MakeBoldSolutions/NuGet: WebSpark.Bootswatch 5.4.0"]
 supersedes: []
 participants:
   owner: human
@@ -82,7 +82,7 @@ Define one `spk-` design contract. Use it in one React app and in a server-rende
 
 - `MakeBoldSolutions/NuGet`: `WebSpark.Bootswatch`
   - Used today (5.3.0): `AddBootswatchBundledThemes()`, `options.AddTheme(name, url, description)`, `StyleCache.GetAllStyles()`, and files under `/_content/WebSpark.Bootswatch/themes/`.
-  - Needed (5.4.0, planned): the Make Bold theme, one `spk-` stylesheet for each theme, and the contract file.
+  - Added in 5.4.0: the Make Bold theme, one `spk-` stylesheet for each theme, and the contract file.
   - Pin the exact version.
   - Drift policy: a change to theme names, URLs or the contract file is breaking. Re-run analyze and critic.
 

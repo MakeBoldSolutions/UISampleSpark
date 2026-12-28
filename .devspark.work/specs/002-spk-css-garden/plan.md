@@ -12,7 +12,7 @@ participants:
 # Implementation Plan: SPK CSS Garden
 
 **Branch**: `main` | **Date**: 2026-12-27 | **Spec**: [spec.md](spec.md)
-**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. The analyze and critic gates have not run.
+**Status**: In progress. The maintainer confirmed P1 to P6 on 2026-12-27. Phases 0 to 2 are done, and phase 3 is built. The analyze and critic gates have not run.
 
 ## Summary
 
@@ -67,7 +67,7 @@ Phase 3 can go live on its own.
 ## Technical Context
 
 **Language/Version**: C# on .NET 11; TypeScript 6; React 19
-**Primary Dependencies**: `WebSpark.Bootswatch` 5.4.0 (planned; 5.3.0 for the spike); Tailwind CSS 4; Vite 8. Bootstrap leaves the `client/` workspace.
+**Primary Dependencies**: `WebSpark.Bootswatch` 5.4.0; Tailwind CSS 4; Vite 8. Bootstrap leaves the `client/` workspace.
 **Storage**: Existing in-memory database; one theme cookie
 **Testing**: MSTest, Vitest, Playwright with axe
 **Target Platform**: Existing ASP.NET Core site, on IIS and in Docker
@@ -131,7 +131,7 @@ context_resolved:
   - {id: guides-SHARED_REACT, kind: knowledge, via: direct, hop: 0, reason: "Describes the two apps, routes and tests that change"}
 ```
 
-ADR-004, ADR-005 and the shared React guide were added today and are not in `.knowledge/index.json` yet. Rebuild the index in phase 0.
+ADR-004, ADR-005 and the shared React guide were added today and are in `.knowledge/index.json` since phase 0.
 
 ## Risks
 
@@ -144,4 +144,4 @@ ADR-004, ADR-005 and the shared React guide were added today and are not in `.kn
 
 ## Next step
 
-Run phases 0 and 1, then review the spike before planning tasks for later phases.
+Release phase 3, then start phase 4.

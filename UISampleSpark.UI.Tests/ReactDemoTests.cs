@@ -1,9 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using UISampleSpark.Core.Models;
 using UISampleSpark.UI.Themes;
 
@@ -26,20 +28,22 @@ public sealed class ReactDemoTests
     private static TestFactory CreateFactory() => new();
 
     [TestMethod]
-    [DataRow("/react/bootstrap/", "React + Bootstrap")]
-    [DataRow("/react/tailwind/", "React + Tailwind")]
-    [DataRow("/react/bootstrap", "React + Bootstrap")]
-    [DataRow("/react/tailwind", "React + Tailwind")]
-    [DataRow("/react/bootstrap/directory", "React + Bootstrap")]
-    [DataRow("/react/tailwind/directory", "React + Tailwind")]
-    public async Task ReactRoutes_ServeIsolatedBuiltDocuments(string path, string title)
+    [DataRow("/react/bootstrap/", "make-bold")]
+    [DataRow("/react/tailwind/", "make-bold-tailwind")]
+    [DataRow("/react/bootstrap", "make-bold")]
+    [DataRow("/react/tailwind", "make-bold-tailwind")]
+    [DataRow("/react/bootstrap/directory", "make-bold")]
+    [DataRow("/react/tailwind/directory", "make-bold-tailwind")]
+    public async Task OldReactAddresses_LeadToTheAppWithAThemeFromThatFramework(string path, string theme)
     {
         await using var factory = CreateFactory();
         using HttpClient client = factory.CreateClient();
         using HttpResponseMessage response = await client.GetAsync(path).ConfigureAwait(false);
         string html = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        StringAssert.Contains(html, title);
+        Assert.AreEqual($"/react/?theme={theme}", response.RequestMessage!.RequestUri!.PathAndQuery);
+        StringAssert.Contains(html, "<title>React + Themes");
+        StringAssert.Contains(html, $"data-theme=\"{theme}\"");
         StringAssert.Contains(html, "type=\"module\"");
         Assert.IsFalse(html.Contains("text/babel", StringComparison.Ordinal));
     }
@@ -59,14 +63,14 @@ public sealed class ReactDemoTests
     }
 
     [TestMethod]
-    [DataRow("/react", null, "make-bold-bootstrap")]
-    [DataRow("/react/", null, "make-bold-bootstrap")]
+    [DataRow("/react", null, "make-bold")]
+    [DataRow("/react/", null, "make-bold")]
     [DataRow("/react/?theme=sketchy", null, "sketchy")]
     [DataRow("/react/", "make-bold-tailwind", "make-bold-tailwind")]
     [DataRow("/react/?theme=sketchy", "make-bold-tailwind", "sketchy")]
-    [DataRow("/react/?theme=../../appsettings", null, "make-bold-bootstrap")]
+    [DataRow("/react/?theme=../../appsettings", null, "make-bold")]
     [DataRow("/react/?theme=%22%3E%3Cscript%3E", "sketchy", "sketchy")]
-    [DataRow("/react/", "unknown", "make-bold-bootstrap")]
+    [DataRow("/react/", "unknown", "make-bold")]
     public async Task SharedReactApp_LinksOnlyKnownThemes(string path, string? cookie, string expected)
     {
         await using var factory = CreateFactory();
@@ -80,14 +84,31 @@ public sealed class ReactDemoTests
         using HttpResponseMessage response = await client.SendAsync(request).ConfigureAwait(false);
         string html = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
         Assert.AreEqual(HttpStatusCode.OK, response.StatusCode);
-        StringAssert.Contains(html, $"data-theme=\"{expected}\" href=\"/react/themes/{expected}.css?v=");
+        StringAssert.Contains(html, $"data-theme=\"{expected}\" href=\"/");
         Assert.IsFalse(html.Contains("<!--spk-theme-->", StringComparison.Ordinal));
         Assert.IsFalse(html.Contains("appsettings", StringComparison.Ordinal));
 
-        foreach (SpkTheme theme in SpkTheme.All)
+    }
+
+    [TestMethod]
+    public async Task EveryTheme_DefinesTheWholeContract()
+    {
+        await using var factory = CreateFactory();
+        using HttpClient client = factory.CreateClient();
+        using JsonDocument? contract = await client.GetFromJsonAsync<JsonDocument>("/_content/WebSpark.Bootswatch/themes/spk-contract.json").ConfigureAwait(false);
+        Assert.IsNotNull(contract);
+        string[] tokens = contract.RootElement.GetProperty("tokens").EnumerateArray().Select(item => $"--spk-{item.GetString()}:").ToArray();
+        string[] classes = contract.RootElement.GetProperty("classes").EnumerateObject()
+            .SelectMany(group => group.Value.EnumerateArray()).Select(item => item.GetString()!).ToArray();
+        IReadOnlyList<SpkTheme> themes = factory.Services.GetRequiredService<SpkThemeCatalog>().Themes;
+        Assert.IsTrue(themes.Select(theme => theme.Framework).Distinct().Count() == 2);
+
+        foreach (SpkTheme theme in themes)
         {
-            using HttpResponseMessage css = await client.GetAsync(theme.Href).ConfigureAwait(false);
-            Assert.AreEqual(HttpStatusCode.OK, css.StatusCode, theme.Href);
+            string css = await client.GetStringAsync(theme.Href).ConfigureAwait(false);
+            StringAssert.Contains(theme.Href, "?v=");
+            CollectionAssert.AreEqual(Array.Empty<string>(), tokens.Where(token => !css.Contains(token, StringComparison.Ordinal)).ToArray(), theme.Id);
+            CollectionAssert.AreEqual(Array.Empty<string>(), classes.Where(name => !Regex.IsMatch(css, $@"\.{name}(?![\w-])")).ToArray(), theme.Id);
         }
     }
 

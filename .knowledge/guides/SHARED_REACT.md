@@ -1,22 +1,43 @@
-# Shared React demos
+# React app and themes
 
-The compiled React demos live in UISampleSpark. BootstrapSpark and TailwindSpark remain independent reference repositories; this feature does not change them. The original React 18 CDN/Babel example remains at `/EmployeeReact`.
+The compiled React demo is one app at `/react/`. Bootstrap and Tailwind themes restyle it without changing its HTML. BootstrapSpark and TailwindSpark remain independent reference repositories; this feature does not change them. The original React 18 CDN/Babel example remains at `/EmployeeReact`.
 
 ## Routes and responsibilities
 
 | Route | Responsibility |
 | --- | --- |
-| `/react/bootstrap/` | React 19 and Bootstrap 5 table/form presentation |
-| `/react/tailwind/` | React 19 and Tailwind CSS 4 card presentation |
+| `/react/` | The React 19 app. `?theme=<id>` picks a theme. |
+| `/react/bootstrap/`, `/react/tailwind/` | Permanent redirects to `/react/` with a theme from that framework |
 | `/api/employee` | Existing .NET employee CRUD |
 | `/api/department` | Shared .NET department queries and CRUD |
 | `/api/integrations/joke` | Server-owned programming-joke integration |
 
-Every data request from either new client goes through the .NET service. The browser does not access EF Core, read JSON snapshots, or call third-party APIs directly. Department mutations use `IDepartmentService`, validate names and descriptions, reject duplicate names, and prevent deletion of assigned departments. The legacy demos retain their original enum-based department choices; the compiled applications read all available departments from the API.
+Every data request from the app goes through the .NET service. The browser does not access EF Core, read JSON snapshots, or call third-party APIs directly. Department mutations use `IDepartmentService`, validate names and descriptions, reject duplicate names, and prevent deletion of assigned departments. The legacy demos retain their original enum-based department choices; the compiled app reads all available departments from the API.
 
 `client/` is a private npm workspace. `@makeboldspark/core` owns the HTTP client, Zod wire contracts, employee validation, directory service, and versioned cache primitives. `@makeboldspark/react` owns data loading, filtering, pagination, mutation state, form validation, native-dialog focus restoration, the host color preference, and integration state.
 
-The applications own their markup, components, and framework styling. Brand colors and self-hosted font references live in `client/brand.css`. Bootstrap maps these tokens to Bootstrap variables; Tailwind maps them through `@theme`. Each app is a separate document, so Bootstrap styles and Tailwind Preflight do not share a page.
+`client/apps/directory` owns the markup. It uses only `spk-` class names, imports no stylesheet, and shows state with HTML attributes such as `aria-current` and `aria-invalid`.
+
+## Themes
+
+A theme is one stylesheet for the `spk-` classes. `SpkThemeCatalog.cs` lists the themes on offer.
+
+| Framework | Source | Served from |
+| --- | --- | --- |
+| Bootstrap | The `WebSpark.Bootswatch` package. Make changes in the MakeBoldSolutions/NuGet repository. | `/_content/WebSpark.Bootswatch/themes/<id>/spk.min.css` |
+| Tailwind CSS | `client/themes/<id>/theme.css`, with a README that states its intent | `/react/themes/<id>.css` |
+
+The package also holds the contract: every `spk-` class and `--spk-` variable, at `/_content/WebSpark.Bootswatch/themes/spk-contract.json`. Tests fail if a theme misses part of it, or if the app uses a class that is not in it.
+
+ASP.NET Core adds the theme's stylesheet link when it serves `/react/`, so the page is styled from the first paint. `?theme=` wins over the `spk-theme` cookie, and unknown names are ignored. The picker swaps the stylesheet without a reload.
+
+To add a Tailwind theme:
+
+1. Copy a folder in `client/themes/` and change its styles and README. The folder name is the theme id.
+2. Add it to `SpkThemeCatalog.cs` and `client/tests/themes.ts`.
+3. Run the browser tests. They check contrast in light and dark, keyboard focus and small screens.
+
+To add a Bootstrap theme from the package, do steps 2 and 3.
 
 Employee data uses a thirty-second in-memory cache, never localStorage. Mutations invalidate it and update the view from the .NET response. Refresh refetches the directory. The intentional `mbs-theme` preference is shared with the existing host; no utility scans or clears another application's storage.
 
@@ -30,18 +51,16 @@ From the repository root:
 dotnet run --project UISampleSpark.UI --no-launch-profile --urls http://localhost:5080
 ```
 
-The normal .NET build installs the workspace from its lockfile and builds both apps. Open `http://localhost:5080/react/bootstrap/` or `http://localhost:5080/react/tailwind/`. Existing API-key settings still apply; the .NET host supplies its existing HttpOnly demo cookie. Use HTTPS when API-key protection is enabled.
+The normal .NET build installs the workspace from its lockfile and builds the themes and the app. Open `http://localhost:5080/react/`. Existing API-key settings still apply; the .NET host supplies its existing HttpOnly demo cookie. Use HTTPS when API-key protection is enabled.
 
 For frontend hot reload, run .NET and then, from `client/`:
 
 ```powershell
 npm ci
-npm run dev:bootstrap
-# Or, in another terminal:
-npm run dev:tailwind
+npm run dev
 ```
 
-Vite runs on ports 5173 and 5174. Its only data proxy is `/api` to the .NET host on port 5080. Set the server-side development variable `DOTNET_API_URL` to point it at another local .NET address. To test protected endpoints in Vite, use a local HTTPS .NET target and valid local TLS setup; do not put API keys in Vite variables or browser storage. Existing server configuration can disable the sample API-key gate for an isolated local development session.
+Open `http://localhost:5173/react/directory/`. Start .NET first, because Vite copies the theme from it. Vite sends data, theme, font and image requests to the .NET host on port 5080. Set the server-side development variable `DOTNET_API_URL` to point it at another local .NET address. To test protected endpoints in Vite, use a local HTTPS .NET target and valid local TLS setup; do not put API keys in Vite variables or browser storage. Existing server configuration can disable the sample API-key gate for an isolated local development session.
 
 From `client/`:
 
@@ -59,9 +78,9 @@ npx playwright install chromium
 npm run e2e
 ```
 
-Playwright starts the built .NET app, uses a test-only environment override for the existing demo API-key gate, and exercises both presentations against real employee endpoints. It covers CRUD, validation, filters, paging, themes, responsive layouts, keyboard dialogs, shared data, and error recovery. Integration failure rendering is stubbed at the same-origin endpoint; .NET integration tests independently verify provider normalization, caching, and sanitized failure responses.
+Playwright starts the built .NET app, uses a test-only environment override for the existing demo API-key gate, and runs the same tests for every theme against real employee endpoints. It covers CRUD, validation, filters, paging, themes, responsive layouts, keyboard dialogs, shared data, and error recovery. Integration failure rendering is stubbed at the same-origin endpoint; .NET integration tests independently verify provider normalization, caching, and sanitized failure responses.
 
-Build output lives in ignored `UISampleSpark.UI/wwwroot/react/{bootstrap,tailwind}/` directories and is included in .NET publish. Source is discovered separately from generated asset hashes, so a frontend rebuild cannot leave stale asset paths in the .NET build. `SkipClientBuild=true` is available to tooling that has already prepared assets; a normal build does not require this override.
+Build output lives in the ignored `UISampleSpark.UI/wwwroot/react/` directory and is included in .NET publish. Each build clears it first. Source is discovered separately from generated asset hashes, so a frontend rebuild cannot leave stale asset paths in the .NET build. `SkipClientBuild=true` is available to tooling that has already prepared assets; a normal build does not require this override.
 
 ## Third-party integration boundary
 

@@ -1,14 +1,17 @@
 using UISampleSpark.UI.Integrations;
 using UISampleSpark.UI.Themes;
+using WebSpark.Bootswatch;
 
 namespace UISampleSpark.UI.Extensions;
 
-/// <summary>Registers the shared React demos and their server-owned integrations.</summary>
+/// <summary>Registers the React demo, its themes and their server-owned integrations.</summary>
 public static class ReactDemoExtensions
 {
-    /// <summary>Adds the named, bounded third-party client. Browser headers and cookies are never forwarded.</summary>
+    /// <summary>Adds the themes and the named, bounded third-party client. Browser headers and cookies are never forwarded.</summary>
     public static IServiceCollection AddReactDemoServices(this IServiceCollection services)
     {
+        services.AddBootswatchBundledThemes();
+        services.AddSingleton<SpkThemeCatalog>();
         services.AddMemoryCache();
         services.AddHttpClient<IJokeClient, JokeClient>(client =>
         {
@@ -25,13 +28,12 @@ public static class ReactDemoExtensions
         return services;
     }
 
-    /// <summary>Serves separately built documents so the two CSS frameworks stay isolated.</summary>
+    /// <summary>Serves the React app, and redirects the addresses of the two apps it replaced.</summary>
     public static IEndpointRouteBuilder MapReactDemos(this IEndpointRouteBuilder app)
     {
-        app.MapFallbackToFile("/react/bootstrap/{*path:nonfile}", "react/bootstrap/index.html");
-        app.MapFallbackToFile("/react/tailwind/{*path:nonfile}", "react/tailwind/index.html");
-        // An exact route: the shared app has one page, and a catch-all here would take over the two routes above.
         app.MapMethods("/react", [HttpMethods.Get, HttpMethods.Head], SpkThemeDocument.ServeAsync).ExcludeFromDescription();
+        app.MapGet("/react/bootstrap/{*path:nonfile}", () => Results.Redirect($"/react/?theme={SpkThemeCatalog.BootstrapDefault}", permanent: true)).ExcludeFromDescription();
+        app.MapGet("/react/tailwind/{*path:nonfile}", () => Results.Redirect($"/react/?theme={SpkThemeCatalog.TailwindDefault}", permanent: true)).ExcludeFromDescription();
         return app;
     }
 }

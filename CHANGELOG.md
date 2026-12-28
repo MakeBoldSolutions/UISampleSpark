@@ -32,10 +32,15 @@ built on the Make Bold Solutions design system.
 - **Favicon**: Replaced the WebSpark flame favicon set (ICO, PNGs, Apple and Android icons) with the
   Make Bold peak mark on cream; manifest, theme color and social share image updated to match.
 
+- **One React app with themes**: `/react/` replaces the separate Bootstrap and Tailwind React apps. The same
+  HTML works with Make Bold, Brite and Sketchy (Bootstrap, from `WebSpark.Bootswatch` 5.4.0) and with a
+  Make Bold card layout (Tailwind CSS). The old addresses redirect. The site now shows ten patterns.
+- **API request limit**: The limit of 100 requests a minute can be changed with `RateLimiting:RequestsPerMinute`.
+
 #### Removed
 
 - `bootstrap-icons` package and `wwwroot/lib/bootstrap-icons`.
-- `WebSpark.Bootswatch` package, its tag helper and middleware, and the legacy `wwwroot/css/site.css`.
+- The `WebSpark.Bootswatch` theme switcher tag helper and middleware (the package now supplies React themes), and the legacy `wwwroot/css/site.css`.
 
 ### v10.2.0 — Consolidation & Vanilla JS Expansion *(Tag: v10.2.0, Jun 21 2026)*
 

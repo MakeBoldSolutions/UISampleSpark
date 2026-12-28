@@ -1,7 +1,7 @@
 {
   "generated": {
     "by": "build-knowledge-index",
-    "at": "2026-12-27T22:58:18Z"
+    "at": "2026-12-28T00:13:44Z"
   },
   "roots": [
     {
@@ -367,10 +367,11 @@
       "form": "flat-document",
       "role": "authoritative-reference",
       "path": ".knowledge/guides/SHARED_REACT.md",
-      "title": "Shared React demos",
+      "title": "React app and themes",
       "headings": [
-        "Shared React demos",
+        "React app and themes",
         "Routes and responsibilities",
+        "Themes",
         "Run and verify",
         "Third-party integration boundary"
       ]

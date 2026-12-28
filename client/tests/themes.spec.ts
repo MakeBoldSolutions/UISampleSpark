@@ -1,9 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-
-const themes = ['make-bold-bootstrap', 'sketchy', 'make-bold-tailwind'];
-const contract = JSON.parse(readFileSync(new URL('../themes/contract.json', import.meta.url), 'utf8')) as { classes: Record<string, string[]> };
-const allowed = new Set(Object.values(contract.classes).flat());
+import { themes } from './themes';
 
 const ready = (page: Page) => expect(page.getByRole('button', { name: '+ Add employee', exact: true })).toBeEnabled();
 const markup = (page: Page) => page.evaluate(() => document.getElementById('root')!.innerHTML);
@@ -18,6 +14,8 @@ async function freezeData(page: Page) {
 }
 
 test('every theme gets the same HTML, using only contract classes', async ({ page }) => {
+  const contract = await (await page.request.get('/_content/WebSpark.Bootswatch/themes/spk-contract.json')).json() as { classes: Record<string, string[]> };
+  const allowed = new Set(Object.values(contract.classes).flat());
   await freezeData(page);
   const pages: string[] = [];
   for (const theme of themes) {
@@ -34,8 +32,27 @@ test('every theme gets the same HTML, using only contract classes', async ({ pag
     expect([...new Set(parts.flat())].filter(name => !allowed.has(name))).toEqual([]);
     expect(await page.locator('#root [style]').count()).toBe(0);
   }
-  expect(pages.slice(3, 6)).toEqual(pages.slice(0, 3));
-  expect(pages.slice(6, 9)).toEqual(pages.slice(0, 3));
+  for (let first = 3; first < pages.length; first += 3) expect(pages.slice(first, first + 3)).toEqual(pages.slice(0, 3));
+});
+
+test('the picker offers every theme, and each shows keyboard focus', async ({ page }) => {
+  await page.goto('/react/');
+  await ready(page);
+  const offered = await page.getByLabel('Theme', { exact: true }).locator('option').evaluateAll(items => items.map(item => (item as HTMLOptionElement).value));
+  expect(offered).toEqual(themes);
+  for (const theme of themes) {
+    await page.goto(`/react/?theme=${theme}`);
+    await ready(page);
+    for (const control of [page.getByLabel('Search directory', { exact: true }), page.getByLabel('Department filter', { exact: true }), page.getByRole('button', { name: 'Refresh', exact: true })]) {
+      await control.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(control).toBeFocused();
+      const outline = await control.evaluate(item => ({ style: getComputedStyle(item).outlineStyle, width: parseFloat(getComputedStyle(item).outlineWidth) }));
+      expect(outline.style, theme).not.toBe('none');
+      expect(outline.width, theme).toBeGreaterThanOrEqual(2);
+    }
+  }
 });
 
 test('switching themes keeps the page state, and the choice survives a reload', async ({ page }) => {
@@ -48,7 +65,7 @@ test('switching themes keeps the page state, and the choice survives a reload', 
   await page.getByLabel('Search directory', { exact: true }).fill('a');
   let documents = 0;
   page.on('request', request => { if (request.isNavigationRequest()) documents++; });
-  for (const theme of ['sketchy', 'make-bold-tailwind', 'make-bold-bootstrap', 'sketchy']) {
+  for (const theme of [...themes.slice(1), 'make-bold', 'sketchy']) {
     await page.getByLabel('Theme', { exact: true }).selectOption(theme);
     await expect.poll(() => applied(page)).toBe(theme);
     await expect(page.locator('link[data-theme]')).toHaveCount(1);

@@ -1,16 +1,10 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { themes } from './themes';
 
-// The two original apps, then the shared app once per theme. All of them must pass the same tests.
-const designs = {
-  bootstrap: '/react/bootstrap/',
-  tailwind: '/react/tailwind/',
-  'make-bold-bootstrap': '/react/?theme=make-bold-bootstrap',
-  sketchy: '/react/?theme=sketchy',
-  'make-bold-tailwind': '/react/?theme=make-bold-tailwind',
-};
-
-for (const [design, address] of Object.entries(designs)) {
+// Every theme must pass the same tests.
+for (const design of themes) {
+  const address = `/react/?theme=${design}`;
   test.describe(design, () => {
     test.beforeEach(async ({ page }) => {
       await page.goto(address);
@@ -90,7 +84,11 @@ for (const [design, address] of Object.entries(designs)) {
     });
 
     test('meets automated accessibility checks in both themes and the editors', async ({ page }) => {
-      const scan = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      const scan = async () => {
+        // Some themes animate even with reduced motion. Measure the final colors, not ones in between.
+        await page.evaluate(() => Promise.all(document.getAnimations().map(item => item.finished.catch(() => undefined))));
+        return new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      };
       expect((await scan()).violations).toEqual([]);
       await page.getByRole('button', { name: 'Dark mode', exact: true }).click();
       expect((await scan()).violations).toEqual([]);
@@ -117,12 +115,12 @@ for (const [design, address] of Object.entries(designs)) {
   });
 }
 
-test('every design reads the same .NET employee data', async ({ page, request }) => {
+test('every theme reads the same .NET employee data', async ({ page, request }) => {
   const response = await request.get('/api/employee?PageNumber=1&PageSize=1');
   const people = await response.json() as { id: number; name: string }[];
   const name = people[0]!.name;
-  for (const address of Object.values(designs)) {
-    await page.goto(address);
+  for (const theme of themes) {
+    await page.goto(`/react/?theme=${theme}`);
     await page.getByLabel('Search directory', { exact: true }).fill(name);
     await expect(page.getByRole('button', { name: `Edit ${name}`, exact: true })).toBeVisible();
   }
@@ -130,7 +128,7 @@ test('every design reads the same .NET employee data', async ({ page, request })
 
 test('directory API failures are recoverable without a page reload', async ({ page }) => {
   await page.route('**/api/employee?**', route => route.abort());
-  await page.goto('/react/tailwind/');
+  await page.goto('/react/');
   await expect(page.getByRole('alert')).toContainText('Unable to reach the service.');
   await page.unroute('**/api/employee?**');
   await page.getByRole('button', { name: 'Try again', exact: true }).click();
