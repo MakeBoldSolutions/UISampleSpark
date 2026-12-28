@@ -4,8 +4,8 @@
 
 A .NET 11 (ASP.NET Core) application exploring multiple front-end technologies for building modern web user interfaces. This repository is an educational reference that compares UI patterns — MVC, Razor Pages, React, Vue, htmx, Blazor, and vanilla JavaScript SPA — using a common Employee/Department domain, with theming, containerization, and deployment examples.
 
-[![Docker Image](https://github.com/markhazleton/UISampleSpark/actions/workflows/docker-image.yml/badge.svg)](https://github.com/markhazleton/UISampleSpark/actions/workflows/docker-image.yml)
-[![CodeQL](https://github.com/markhazleton/UISampleSpark/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/markhazleton/UISampleSpark/actions/workflows/codeql-analysis.yml)
+[![Docker Image](https://github.com/MakeBoldSolutions/UISampleSpark/actions/workflows/docker-image.yml/badge.svg)](https://github.com/MakeBoldSolutions/UISampleSpark/actions/workflows/docker-image.yml)
+[![CodeQL](https://github.com/MakeBoldSolutions/UISampleSpark/actions/workflows/codeql-analysis.yml/badge.svg)](https://github.com/MakeBoldSolutions/UISampleSpark/actions/workflows/codeql-analysis.yml)
 
 ---
 ## About
@@ -95,7 +95,7 @@ See the [CHANGELOG](CHANGELOG.md) for the full milestone timeline, and open `rep
 
 ### Run Locally
 ```pwsh
-git clone https://github.com/markhazleton/UISampleSpark.git
+git clone https://github.com/MakeBoldSolutions/UISampleSpark.git
 cd UISampleSpark
  dotnet restore
  cd UISampleSpark.UI

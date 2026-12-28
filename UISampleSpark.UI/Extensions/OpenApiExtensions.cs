@@ -53,7 +53,7 @@ public static class OpenApiExtensions
                     License = new OpenApiLicense
                     {
                         Name = "MIT",
-                        Url = new Uri("https://github.com/markhazleton/UISampleSpark/blob/main/LICENSE")
+                        Url = new Uri("https://github.com/MakeBoldSolutions/UISampleSpark/blob/main/LICENSE")
                     }
                 };
 

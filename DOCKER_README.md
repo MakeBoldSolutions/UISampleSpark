@@ -45,7 +45,7 @@ This containerized application showcases:
 
 ## 📚 Documentation
 
-- **GitHub**: [https://github.com/markhazleton/UISampleSpark](https://github.com/markhazleton/UISampleSpark)
+- **GitHub**: [https://github.com/MakeBoldSolutions/UISampleSpark](https://github.com/MakeBoldSolutions/UISampleSpark)
 - **API Docs**: Available at `/swagger` in running container
 - **License**: MIT
 
@@ -62,11 +62,11 @@ No persistent volumes required - uses in-memory database for demonstration.
 
 ## 🤝 Contributing
 
-This is an educational project. Contributions welcome! See the [GitHub repository](https://github.com/markhazleton/UISampleSpark) for details.
+This is an educational project. Contributions welcome! See the [GitHub repository](https://github.com/MakeBoldSolutions/UISampleSpark) for details.
 
 ## 📄 License
 
-MIT License - See [LICENSE](https://github.com/markhazleton/UISampleSpark/blob/main/LICENSE)
+MIT License - See [LICENSE](https://github.com/MakeBoldSolutions/UISampleSpark/blob/main/LICENSE)
 
 ---
 

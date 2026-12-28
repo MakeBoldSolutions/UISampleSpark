@@ -27,14 +27,14 @@ public static class StructuredDataHelper
             },
             sameAs = new[]
             {
-                "https://github.com/markhazleton/UISampleSpark",
+                "https://github.com/MakeBoldSolutions/UISampleSpark",
                 "https://markhazleton.com"
             },
             contactPoint = new
             {
                 type = "ContactPoint",
                 contactType = "Technical Support",
-                url = "https://github.com/markhazleton/UISampleSpark/issues"
+                url = "https://github.com/MakeBoldSolutions/UISampleSpark/issues"
             }
         };
 
