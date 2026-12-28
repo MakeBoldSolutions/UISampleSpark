@@ -118,7 +118,7 @@ minimum_sufficient_change:
     - "Retiring the BootstrapSpark and TailwindSpark sites"
     - "Restyling the other nine patterns"
     - "Offering all 26 stock Bootswatch themes"
-    - "Tailwind themes in the NuGet package"
+    - "Tailwind themes in the WebSpark.Bootswatch package"
     - "Creating, editing or deleting departments in the server-rendered pages"
   acceptable_manual_operations:
     - "Publishing a package release to add or change a Bootstrap theme"
@@ -249,7 +249,7 @@ A developer reads how a theme was built.
 - **FR-016**: Bootstrap themes MUST come from `WebSpark.Bootswatch`. New or changed Bootstrap themes MUST be made in that package, not here.
 - **FR-017**: The package MUST provide one `spk-` stylesheet for each bundled theme, generated from that theme's own rules so its character is kept.
 - **FR-018**: The package MUST add a Make Bold theme that uses the brand colors and fonts in `makebold.css`. It is the garden's default theme.
-- **FR-019**: Each Tailwind theme MUST live in its own folder in `client/`, with its tokens, styles and a README that states its intent.
+- **FR-019**: Each Tailwind theme MUST live in its own folder, with its tokens, styles and a README that states its intent. The folders are in `client/` until phase 6 moves them to their own NuGet package. Both theme packages MUST then use one shared copy of the contract.
 - **FR-020**: Release 1 MUST offer at least three Bootstrap and three Tailwind themes, including a Make Bold theme for each.
 - **FR-021**: Applying a theme MUST load one theme stylesheet. A theme MUST be added without editing a React component or garden page.
 - **FR-022**: Theme files, fonts included, MUST be served by this site.
