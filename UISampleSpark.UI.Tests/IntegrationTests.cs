@@ -126,6 +126,20 @@ public sealed class IntegrationTests
         Assert.AreEqual(2, calls);
     }
 
+    [TestMethod]
+    public async Task ApiPage_CannotSendRequestsToOtherServers()
+    {
+        await using var factory = CreateFactory(new StubClient(_ => Task.FromResult(new JokeDto("A test joke.", "Programming"))));
+        using HttpClient client = factory.CreateClient();
+        using HttpResponseMessage page = await client.GetAsync("/api-test-spark/").ConfigureAwait(false);
+        Assert.AreEqual(HttpStatusCode.OK, page.StatusCode);
+        using HttpResponseMessage call = await client.GetAsync("/api-test-spark/remote-call?path=/").ConfigureAwait(false);
+        Assert.AreEqual(HttpStatusCode.Forbidden, call.StatusCode);
+        using JsonDocument? config = await client.GetFromJsonAsync<JsonDocument>("/api-test-spark/config").ConfigureAwait(false);
+        Assert.IsNotNull(config);
+        Assert.AreEqual(0, config.RootElement.GetProperty("remoteApiProfiles").GetArrayLength());
+    }
+
     private static HttpResponseMessage JsonResponse(string payload) =>
         new(HttpStatusCode.OK) { Content = new StringContent(payload, Encoding.UTF8, "application/json") };
 }

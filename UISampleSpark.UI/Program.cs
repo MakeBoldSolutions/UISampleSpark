@@ -111,6 +111,8 @@ app.MapApiTestSpark(options =>
     options.EnableDemoIntegrations = false;
     // The API page is part of the public demo. From version 5 it is off in Production unless this is set.
     options.AllowAllEnvironments = true;
+    // Anyone can open that page, so it must not send requests to other servers. Do not add remote APIs here either.
+    options.EnableRemoteCallProxy = false;
 });
 
 // Request pipeline
