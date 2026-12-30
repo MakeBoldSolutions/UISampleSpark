@@ -1,4 +1,5 @@
 using ApiTestSpark;
+using Microsoft.AspNetCore.DataProtection;
 using UISampleSpark.UI.Middleware;
 using Westwind.AspNetCore.Markdown;
 using System.Threading.RateLimiting;
@@ -53,6 +54,15 @@ builder.Services.TryAddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
 // Application-specific services
 builder.Services.AddMarkdown();
+
+// The keys that protect forms. Under IIS they can otherwise live only in memory,
+// so every restart or update would make them unreadable.
+if (builder.Configuration["DataProtection:KeyPath"] is { Length: > 0 } keyPath)
+{
+    builder.Services.AddDataProtection()
+        .SetApplicationName("UISampleSpark.UI")
+        .PersistKeysToFileSystem(new DirectoryInfo(keyPath));
+}
 
 // MVC configuration
 builder.Services.AddRazorPages();
